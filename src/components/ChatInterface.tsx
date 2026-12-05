@@ -540,6 +540,23 @@ export function ChatInterface({
         return;
       }
 
+      const isEscalatedToCounselor = Array.isArray(response.safety_flags) &&
+        response.safety_flags.some((f) => {
+          if (typeof f === 'string') {
+            return f === 'escalated_to_counselor' || f === 'crisis_live_agent_accepted';
+          }
+          if (f && typeof f === 'object') {
+            const label = String((f as Record<string, unknown>).label ?? '');
+            return label === 'escalated_to_counselor' || label === 'crisis_live_agent_accepted';
+          }
+          return false;
+        });
+
+      if (isEscalatedToCounselor && takeoverStatus !== "live") {
+        setTakeoverStatus("queued");
+        setTakeoverModalOpen(true);
+      }
+
       const answerText = cleanDashes(response.answer);
 
       if (answerText) {
