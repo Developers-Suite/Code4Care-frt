@@ -459,7 +459,7 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Fallback One-Time Password Dialog (if SMTP fails) */}
+      {/* Fallback One-Time Password Dialog (if email fails) */}
       <Dialog open={!!fallbackCredentials} onOpenChange={(o) => { if (!o) setFallbackCredentials(null); }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -467,7 +467,7 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
           </DialogHeader>
           <div className="space-y-3 text-sm text-gray-600">
             <p>
-              SMTP delivery was not completed for <strong>{fallbackCredentials?.email}</strong>. Copy this one-time temporary password and share it securely — it will not be shown again:
+              Email delivery was not completed for <strong>{fallbackCredentials?.email}</strong>. Copy this one-time temporary password and share it securely — it will not be shown again:
             </p>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5">
               <code className="font-mono text-sm text-gray-900 break-all">
@@ -550,7 +550,7 @@ function StaffForm({
               className="mt-0.5 accent-[#BE322D]"
             />
             <span className="text-xs text-gray-700 leading-snug">
-              <strong>Auto-generate random password &amp; email via SMTP</strong>
+              <strong>Auto-generate random password &amp; send by email</strong>
               <span className="block text-gray-500 mt-0.5">
                 Staff will receive a temporary password by email and must change it on first login.
               </span>
