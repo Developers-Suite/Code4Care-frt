@@ -1,10 +1,9 @@
 import React from "react";
 
-// Same photo as the desktop landing hero, resized for the mobile PWA
-const heroImg = "/introscreen/medium-shot-woman-holding-phone-mobile.jpg";
-const screen1Img = heroImg;
-const screen2Img = heroImg;
-const screen3Img = heroImg;
+// Photos from the public website, resized for the mobile PWA
+const screen1Img = "/introscreen/medium-shot-woman-holding-phone-mobile.jpg";
+const screen2Img = "/introscreen/full-shot-smiley-woman-holding-laptop-mobile.jpg";
+const screen3Img = "/introscreen/medium-shot-man-chair-with-tablet-mobile.jpg";
 
 type LayoutProps = {
   image: string;
