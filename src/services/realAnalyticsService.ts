@@ -15,15 +15,14 @@ export type AnalyticsPeriod = 'today' | 'week' | 'month' | 'year' | 'all';
  * supports instead of being sent verbatim (which the API rejected, leaving the
  * page with empty data). Unknown or missing values fall back to 'week'.
  */
-export function resolveApiAnalyticsPeriod(period?: string): Exclude<AnalyticsPeriod, 'all'> {
+export function resolveApiAnalyticsPeriod(period?: string): AnalyticsPeriod {
   switch (period) {
     case 'today':
     case 'week':
     case 'month':
     case 'year':
-      return period;
     case 'all':
-      return 'year';
+      return period;
     default:
       return 'week';
   }

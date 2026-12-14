@@ -197,7 +197,7 @@ export function OverviewPage({ session }: OverviewPageProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.05 }}
-          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"
         >
           <KpiCard label="Total Sessions" value={totalUsers.toLocaleString()} sub={`${activeInPeriod} active ${periodLabel.toLowerCase()}`} icon={Users} color="bg-blue-500" trend="up" loading={loading} />
           <KpiCard label="Total Messages" value={totalMessages.toLocaleString()} sub={`${messagesInPeriod} ${periodLabel.toLowerCase()}`} icon={MessageSquare} color="bg-violet-500" trend="up" loading={loading} />

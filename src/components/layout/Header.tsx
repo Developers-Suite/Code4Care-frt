@@ -44,7 +44,7 @@ export const Header: React.FC<HeaderProps> = ({
     if (takeoverStatus !== "live") {
       setTimeout(() => {
         window.dispatchEvent(new Event('code4care:request-takeover'));
-      }, 50);
+      }, 250);
     }
   };
 
@@ -58,7 +58,7 @@ export const Header: React.FC<HeaderProps> = ({
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-xl lg:hidden h-9 w-9"
+              className="rounded-xl md:hidden h-9 w-9"
               onClick={onMenuClick}
             >
               <Menu className="w-5 h-5" />

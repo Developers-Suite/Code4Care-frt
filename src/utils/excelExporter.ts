@@ -34,9 +34,9 @@ export function generateExcelReport(options: ExcelReportOptions): void {
   if (options.metadata) {
     workbook.Props = {
       Title: options.metadata.title || 'Report',
-      Author: options.metadata.author || 'Code4Care Admin',
+      Author: options.metadata.author || 'Lydia Contact Center Admin',
       Subject: options.metadata.subject || 'Analytics Report',
-      Company: options.metadata.company || 'Code4Care',
+      Company: options.metadata.company || 'Lydia Contact Center',
       CreatedDate: new Date(),
     };
   }
@@ -167,36 +167,41 @@ export function generateAnalyticsExcelReport(
 
   // Safety incidents sheet
   if (reportType === 'safety' || reportType === 'overview' || reportType === 'full') {
+    const safety = analyticsData.safety || analyticsData.safetyMetrics || {};
     sheets.push({
       sheetName: 'Safety Incidents',
       data: [
         {
           'Incident Type': 'Panic Exits',
-          Count: analyticsData.safety?.panicExitsTotal || 0,
+          Count: safety.panicExitsTotal ?? safety.panic_exits_total ?? 0,
         },
         {
           'Incident Type': 'Crisis Interventions',
-          Count: analyticsData.safety?.crisisInterventionsTriggered || 0,
+          Count: safety.crisisInterventionsTriggered ?? safety.crisis_interventions_triggered ?? 0,
         },
         {
           'Incident Type': 'Self-Harm Mentions',
-          Count: analyticsData.safety?.selfHarmMentionsDetected || 0,
+          Count: safety.selfHarmMentions ?? safety.selfHarmMentionsDetected ?? safety.self_harm_mentions ?? 0,
         },
         {
           'Incident Type': 'Suicidal Ideation',
-          Count: analyticsData.safety?.suicidalIdeationMentions || 0,
+          Count: safety.suicidalIdeationMentions ?? safety.suicidal_ideation_mentions ?? 0,
         },
         {
           'Incident Type': 'Abuse Mentions',
-          Count: analyticsData.safety?.abuseMentionsDetected || 0,
+          Count: safety.abuseMentions ?? safety.abuseMentionsDetected ?? safety.abuse_mentions ?? 0,
+        },
+        {
+          'Incident Type': 'Severe Distress Mentions',
+          Count: safety.severeDistressMentions ?? safety.severe_distress_mentions ?? 0,
         },
         {
           'Incident Type': 'Escalated Risks',
-          Count: analyticsData.safety?.risksEscalatedToHuman || 0,
+          Count: safety.risksEscalatedToHuman ?? safety.risks_escalated_to_human ?? 0,
         },
         {
           'Incident Type': 'Users Followed Up',
-          Count: analyticsData.safety?.concernedUsersFollowedUp || 0,
+          Count: safety.concernedUsersFollowedUp ?? safety.concerned_users_followed_up ?? 0,
         },
       ],
     });
@@ -243,8 +248,8 @@ export function generateAnalyticsExcelReport(
     metadata: {
       title: `${reportType.charAt(0).toUpperCase() + reportType.slice(1)} Report`,
       subject: `Analytics Report - ${reportRange.label}`,
-      author: 'Code4Care Admin Dashboard',
-      company: 'Code4Care',
+      author: 'Lydia Contact Center Admin Dashboard',
+      company: 'Lydia Contact Center',
     },
   });
 }

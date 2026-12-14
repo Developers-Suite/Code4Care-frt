@@ -157,10 +157,13 @@ async function readErrorMessage(response: Response): Promise<string> {
 
 export async function requestChatCompletion(
   payload: ChatApiRequest,
-  _demographics?: UserDemographics
+  _demographics?: UserDemographics,
+  options?: { bypassKillSwitch?: boolean }
 ): Promise<ChatApiResponse> {
-  // Kill switch: never reach the bot API while the bot is shut down.
-  assertBotApiEnabled();
+  // Kill switch stops automated AI turns, while allowing live counselor takeover messages.
+  if (!options?.bypassKillSwitch) {
+    assertBotApiEnabled();
+  }
 
   try {
     logger.info('Sending chat request to backend...');

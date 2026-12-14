@@ -276,7 +276,7 @@ export class ReportOrchestrationService {
     }
 
     // Generate filename
-    const filename = `code4care-${config.type}-report-${timestamp}.${config.format === 'excel' ? 'xlsx' : config.format}`;
+    const filename = `lydia-${config.type}-report-${timestamp}.${config.format === 'excel' ? 'xlsx' : config.format}`;
 
     // Export based on format
     switch (config.format) {
@@ -366,33 +366,39 @@ export class ReportOrchestrationService {
       rows = data.requests?.map((req: any) => ({
         ID: req.id,
         'User Nickname': req.user_nickname,
-        'Age Range': req.age_range,
+        'Age Range': req.age_range || '',
         Status: req.status,
         Urgency: req.urgency,
         Reason: req.reason,
+        Notes: req.notes || '',
         'Created At': req.created_at,
-        'Assigned Staff': req.assigned_staff?.name || 'Unassigned',
+        'Assigned Staff': req.assigned_staff_name || req.assigned_staff?.name || 'Unassigned',
       })) || [];
     } else {
       // Analytics data
-      rows = data.trends?.map((trend: any) => ({
+      const trends = data.trends || data.analytics?.trends || [];
+      rows = trends.map((trend: any) => ({
         Date: trend.date,
-        Engagements: trend.engagements,
-        'Unique Users': trend.uniqueUsers,
-        'Total Messages': trend.totalMessages,
-        Satisfaction: trend.satisfactionAverage?.toFixed(2) || '0.00',
-      })) || [];
+        Engagements: trend.engagements ?? trend.engagement_count ?? 0,
+        'Unique Users': trend.uniqueUsers ?? trend.unique_users ?? 0,
+        'Total Messages': trend.totalMessages ?? trend.total_messages ?? 0,
+        Satisfaction: Number(trend.satisfactionAverage ?? trend.satisfaction_average ?? 0).toFixed(2),
+      }));
     }
 
-    // Create CSV content
+    // Create CSV content with proper quote/newline escaping & formula injection protection
     const headers = Object.keys(rows[0] || {});
+    const escapeCsv = (rawVal: unknown) => {
+      let s = String(rawVal ?? '');
+      if (s && ['=', '+', '-', '@', '\t', '\r'].includes(s[0])) {
+        s = `'${s}`;
+      }
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
     const csvContent = [
-      headers.join(','),
+      headers.map(escapeCsv).join(','),
       ...rows.map((row) =>
-        headers.map((header) => {
-          const value = String(row[header] || '');
-          return value.includes(',') ? `"${value}"` : value;
-        }).join(',')
+        headers.map((header) => escapeCsv(row[header])).join(',')
       ),
     ].join('\n');
 
@@ -497,6 +503,38 @@ export class ReportOrchestrationService {
       data.health = await this.getSystemHealthStatus();
     }
 
-    return this.generateAndExport(config, accessToken);
+    const reportId = `report-${Date.now()}`;
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').split('T')[0];
+    const filename = `lydia-custom-report-${timestamp}.${format === 'excel' ? 'xlsx' : format}`;
+    const analyticsPayload = data.analytics || data;
+
+    switch (format) {
+      case 'pdf':
+        this.exportAsPDF(analyticsPayload, config.type, filename);
+        break;
+      case 'excel':
+        this.exportAsExcel(analyticsPayload, config.type, filename);
+        break;
+      case 'csv':
+        this.exportAsCSV(analyticsPayload, metrics.includes('support') && !metrics.includes('analytics') ? 'support' : (metrics.includes('users') && !metrics.includes('analytics') ? 'users' : 'custom'), filename);
+        break;
+      case 'json':
+        this.exportAsJSON(data, filename);
+        break;
+    }
+
+    const report: GeneratedReport = {
+      id: reportId,
+      type: config.type,
+      format,
+      generatedAt: new Date().toISOString(),
+      dataSnapshot: data,
+      filename,
+    };
+    this.reportHistory.unshift(report);
+    if (this.reportHistory.length > 50) {
+      this.reportHistory = this.reportHistory.slice(0, 50);
+    }
+    return report;
   }
 }

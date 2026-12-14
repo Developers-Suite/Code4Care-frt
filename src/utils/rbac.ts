@@ -36,7 +36,6 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
     'VIEW_CONVERSATIONS',
     'INTERVENE_CONVERSATION',
     'VIEW_USERS',
-    'MANAGE_USERS',
     'VIEW_SAFETY',
     'RESOLVE_SAFETY',
     'VIEW_AUDIT',
@@ -66,21 +65,21 @@ const SECTION_REQUIRED_PERMISSIONS: Record<AdminSection, Permission> = {
 };
 
 export function normalizeRole(role?: string): StaffRole {
-  if (!role) return 'admin';
+  if (!role) return 'consultant';
   const clean = role.trim().toLowerCase();
   if (clean === 'counselor') return 'consultant';
-    if (clean === 'admin' || clean === 'supervisor' || clean === 'consultant') {
-      return clean as StaffRole;
-    }
-    return 'admin';
+  if (clean === 'admin' || clean === 'supervisor' || clean === 'consultant') {
+    return clean as StaffRole;
   }
+  return 'consultant';
+}
 
-  export function hasPermission(role?: StaffRole | string, permission?: Permission): boolean {
-    if (!permission) return true;
-    const normalized = normalizeRole(role);
-    const permissions = ROLE_PERMISSIONS[normalized] || ROLE_PERMISSIONS.admin;
-    return permissions.includes(permission);
-  }
+export function hasPermission(role?: StaffRole | string, permission?: Permission): boolean {
+  if (!permission) return true;
+  const normalized = normalizeRole(role);
+  const permissions = ROLE_PERMISSIONS[normalized] || ROLE_PERMISSIONS.consultant;
+  return permissions.includes(permission);
+}
 
   export function canAccessSection(role?: StaffRole | string, section?: AdminSection): boolean {
     if (!section) return true;

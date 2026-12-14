@@ -110,7 +110,17 @@ export class HealthService {
         throw new Error(await readApiError(response));
       }
 
-      return await readJsonResponse<ReadyResponse>(response);
+      const raw = await readJsonResponse<Record<string, unknown>>(response);
+      // Support both flat ReadinessCheck ({ qdrant, database, llm, overall }) and ReadyResponse
+      if (typeof raw.overall === 'boolean') {
+        return {
+          ready: raw.overall,
+          database: raw.database ? 'connected' : 'disconnected',
+          vector_store: raw.qdrant ? 'ready' : 'not_ready',
+          llm: raw.llm ? 'available' : 'unavailable',
+        };
+      }
+      return raw as unknown as ReadyResponse;
     } catch (error) {
       logger.error('Failed to check ready status', error);
       return {

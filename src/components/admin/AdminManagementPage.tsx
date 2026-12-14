@@ -23,6 +23,7 @@ import {
 } from '@/services/staffAccessService';
 import { PasswordPolicyChecklist } from '@/components/PasswordPolicyChecklist';
 import { getPasswordPolicyError } from '@/utils/passwordPolicy';
+import { normalizeRole } from '@/utils/rbac';
 import { logger } from '@/utils/logger';
 
 const ROLES: StaffRole[] = ['consultant', 'supervisor', 'admin'];
@@ -101,7 +102,7 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
       username: s.username,
       email: s.email,
       password: '',
-      role: s.role as StaffRole,
+      role: normalizeRole(s.role),
       autoGeneratePassword: false,
     });
     setShowEditPassword(false);
@@ -322,8 +323,8 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <Badge className={`text-[10px] capitalize ${ROLE_COLORS[s.role] ?? ROLE_COLORS.consultant}`}>
-                        {s.role.replace(/_/g, ' ')}
+                      <Badge className={`text-[10px] capitalize ${ROLE_COLORS[normalizeRole(s.role)] ?? ROLE_COLORS.consultant}`}>
+                        {normalizeRole(s.role).replace(/_/g, ' ')}
                       </Badge>
                     </td>
                     <td className="px-4 py-3">

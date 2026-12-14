@@ -96,6 +96,16 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      '/users': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/analytics': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+      },
       '/api/admin': {
         target: 'http://localhost:8000',
         changeOrigin: true,

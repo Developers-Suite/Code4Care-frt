@@ -20,7 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { StaffSession } from '@/services/staffAccessService';
+import { StaffAccessService, StaffSession } from '@/services/staffAccessService';
 import { AdminSection } from '../AdminSidebar';
 
 interface UserAvatarProfileProps {
@@ -83,10 +83,21 @@ export const UserAvatarProfile: React.FC<UserAvatarProfileProps> = ({
     offline: 'Offline',
   };
 
-  const handleStatusChange = (status: 'available' | 'busy' | 'away' | 'offline') => {
+  const handleStatusChange = async (status: 'available' | 'busy' | 'away' | 'offline') => {
     setAvailability(status);
     safeStorage.setItem(`staff_avail_${session.staffId}`, status);
-    toast.success(`Work status set to: ${statusLabels[status]}`);
+    try {
+      if (session.accessToken) {
+        await StaffAccessService.changeStaffAvailability(
+          session.staffId,
+          { availability: status === 'away' ? 'busy' : status },
+          session.accessToken,
+        );
+      }
+      toast.success(`Work status set to: ${statusLabels[status]}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not update work status on server');
+    }
   };
 
   return (

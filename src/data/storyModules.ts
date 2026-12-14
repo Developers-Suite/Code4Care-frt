@@ -95,7 +95,7 @@ const englishModules: StoryModule[] = [
       },
       {
         "title": "Mood Swings During Puberty",
-        "scenario": "Kwesi notices his moods change quickly during puberty—happy one moment, frustrated the next. What's helpful to know?",
+        "scenario": "Kwesi notices his moods change quickly during puberty, happy one moment and frustrated the next. What's helpful to know?",
         "choices": [
           "Mood swings mean something is wrong and he should hide them",
           "Hormonal changes during puberty can cause mood shifts; it's normal and temporary",
@@ -106,7 +106,7 @@ const englishModules: StoryModule[] = [
         "feedback": [
           "Mood changes are a normal part of the process, not something to hide.",
           "Correct! Hormonal fluctuations affect mood in many teens of all genders.",
-          "Feelings matter and should not be ignored—they're part of growing up.",
+          "Feelings matter and should not be ignored, they're part of growing up.",
           "Both boys and girls experience mood changes during puberty."
         ],
         "source": "American Psychological Association - Adolescent Emotional Development"
@@ -122,7 +122,7 @@ const englishModules: StoryModule[] = [
         ],
         "correct": 1,
         "feedback": [
-          "Voice changes are not damage—they're a natural development.",
+          "Voice changes are not damage, they're a natural development.",
           "Correct! Voice changes happen to many teens; the voice usually settles within 1-2 years.",
           "Forcing your voice to stay high is uncomfortable and doesn't work.",
           "Girls' voices deepen too during puberty, though often less noticeably."
@@ -160,7 +160,7 @@ const englishModules: StoryModule[] = [
         "feedback": [
           "Unequal or asymmetrical breast growth is very common.",
           "Correct! Tender, growing, and slightly uneven breasts are normal during puberty.",
-          "Surgery is not needed for normal asymmetry—most people have naturally unequal breasts.",
+          "Surgery is not needed for normal asymmetry, most people have naturally unequal breasts.",
           "Breast changes are normal development, not a sign of disease."
         ],
         "source": "American College of Obstetricians and Gynecologists - Breast Development"
@@ -927,8 +927,8 @@ const englishModules: StoryModule[] = [
         ],
         correct: 0,
         feedback: [
-          "Inconsistent protection leaves gaps in safety.",
           "Correct. Consistent use matters most.",
+          "Inconsistent protection leaves gaps in safety.",
           "Both partners matter in STI prevention.",
           "Feeling healthy does not rule out infection."
         ]

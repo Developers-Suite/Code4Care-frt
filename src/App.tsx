@@ -226,6 +226,7 @@ function AppContent() {
   const handlePanicClick = () => {
     safeStorage.setItem('lydiacontactcenter_panic_triggered', 'true');
     setShowPanicScreen(true);
+    if (!analyticsOptIn) return;
     // Post an immediate analytics snapshot so panic events are recorded instantly
     try {
       if (!sessionAnalyticsRecordedRef.current) {

@@ -9,6 +9,74 @@ interface PanicScreenProps {
   sessionId?: string;
 }
 
+function evaluateArithmetic(expr: string): number {
+  const cleaned = expr.replace(/\s+/g, '');
+  if (!cleaned || /[^0-9+\-*/().]/.test(cleaned)) {
+    throw new Error('Invalid expression');
+  }
+  let pos = 0;
+
+  const parseExpression = (): number => {
+    let val = parseTerm();
+    while (pos < cleaned.length && (cleaned[pos] === '+' || cleaned[pos] === '-')) {
+      const op = cleaned[pos++];
+      const rhs = parseTerm();
+      val = op === '+' ? val + rhs : val - rhs;
+    }
+    return val;
+  };
+
+  const parseTerm = (): number => {
+    let val = parseFactor();
+    while (pos < cleaned.length && (cleaned[pos] === '*' || cleaned[pos] === '/')) {
+      const op = cleaned[pos++];
+      const rhs = parseFactor();
+      if (op === '*') {
+        val *= rhs;
+      } else {
+        if (rhs === 0) throw new Error('Division by zero');
+        val /= rhs;
+      }
+    }
+    return val;
+  };
+
+  const parseFactor = (): number => {
+    if (cleaned[pos] === '+') {
+      pos++;
+      return parseFactor();
+    }
+    if (cleaned[pos] === '-') {
+      pos++;
+      return -parseFactor();
+    }
+    if (cleaned[pos] === '(') {
+      pos++;
+      const inner = parseExpression();
+      if (cleaned[pos] !== ')') throw new Error('Unmatched parenthesis');
+      pos++;
+      return inner;
+    }
+    const start = pos;
+    let seenDot = false;
+    while (pos < cleaned.length && ((cleaned[pos] >= '0' && cleaned[pos] <= '9') || cleaned[pos] === '.')) {
+      if (cleaned[pos] === '.') {
+        if (seenDot) throw new Error('Invalid number');
+        seenDot = true;
+      }
+      pos++;
+    }
+    if (pos === start) throw new Error('Expected number');
+    const num = Number(cleaned.slice(start, pos));
+    if (!Number.isFinite(num)) throw new Error('Invalid number');
+    return num;
+  };
+
+  const out = parseExpression();
+  if (pos !== cleaned.length) throw new Error('Unexpected trailing characters');
+  return out;
+}
+
 export function PanicScreen({ onExit, sessionId }: PanicScreenProps) {
   const { t } = useTranslation();
   const [display, setDisplay] = useState("0");
@@ -42,11 +110,8 @@ export function PanicScreen({ onExit, sessionId }: PanicScreenProps) {
 
   const handleEquals = () => {
     try {
-      // Safe math evaluation
-      const sanitized = display.replace(/[^-()\d/*+.]/g, '');
-      // eslint-disable-next-line no-new-func
-      const result = new Function(`return ${sanitized}`)();
-      setDisplay(result.toString());
+      const result = evaluateArithmetic(display);
+      setDisplay(Number.isFinite(result) ? String(Number(result.toPrecision(12))) : "Error");
     } catch {
       setDisplay("Error");
     }

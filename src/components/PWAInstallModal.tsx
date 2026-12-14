@@ -48,9 +48,12 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.3, type: 'spring', stiffness: 200, damping: 30 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            onClick={(e) => e.stopPropagation()}
+            onClick={handleDismiss}
           >
-            <div className="w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <div
+              className="w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
               {/* Header with gradient background */}
               <div className="relative overflow-hidden bg-gradient-to-r from-[#BE322D] to-[#F16365] px-6 py-8 text-white">
                 {/* Decorative blob */}

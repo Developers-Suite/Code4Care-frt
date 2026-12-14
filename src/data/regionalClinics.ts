@@ -31,7 +31,7 @@ export const REGIONAL_CLINICS: RegionClinics[] = [
       { no: "15", name: "New weija community clinic.", location: "SCC NEAR DVLA", tel: "0247576321/0592409086" },
       { no: "16", name: "Vine medical centre.", location: "SCC", tel: "540234050" },
       { no: "17", name: "Bortianor community maternity home.", location: "OLD BORTIANOR", tel: "242365598" },
-      { no: "18", name: "Tetegu community clinic.", location: "TEGEGU", tel: "545759299" },
+      { no: "18", name: "Tetegu community clinic.", location: "TETEGU", tel: "545759299" },
       { no: "19", name: "St. Anns maternity home", location: "OLD BORTIANOR", tel: "268418026" },
       { no: "20", name: "Adams family clinic", location: "ODOKOR", tel: "246602875" },
       { no: "21", name: "Sussie’s Maternity", location: "DANSOMAN", tel: "243518442" },
@@ -40,7 +40,7 @@ export const REGIONAL_CLINICS: RegionClinics[] = [
       { no: "24", name: "Maon medical center", location: "Ablekuma fanmilk", tel: "542920704" },
       { no: "25", name: "SDA hospital", location: "Gbawe CP", tel: "249900997" },
       { no: "26", name: "Medstar clinic", location: "DANSOMAN", tel: "202017710" },
-      { no: "26", name: "Zion Clinic", location: "Gbawe", tel: "245947440" },
+      { no: "26b", name: "Zion Clinic", location: "Gbawe", tel: "245947440" },
       { no: "27", name: "St John’s Hospital and Fertility Center", location: "ST. JOHN", tel: "244846335" },
       { no: "28", name: "Dome Community Clinic", location: "DOME", tel: "243584105" },
       { no: "29", name: "Anthon Memorial Hospital", location: "Kotobabi", tel: "249998332" },
@@ -93,7 +93,7 @@ export const REGIONAL_CLINICS: RegionClinics[] = [
       { no: "64", name: "Glory Prince of Peace Maternity Home and clinic", location: "Kintampo", tel: "243189354" },
       { no: "65", name: "Tek Medical clinic", location: "Kintampo", tel: "546825098" },
       { no: "67", name: "Agyenkwa clinic", location: "Jema", tel: "541254871" },
-      { no: "68", name: "Agyei Mensah Martenity clinic", location: "Goaso", tel: "024 447 4472" },
+      { no: "68", name: "Agyei Mensah Maternity clinic", location: "Goaso", tel: "024 447 4472" },
       { no: "69", name: "Victoria Anane Maternity Home", location: "Noberkow", tel: "556318933" },
       { no: "70", name: "Marie-Love Clinic", location: "Goaso", tel: "207295707" }
     ]
@@ -113,7 +113,6 @@ export const REGIONAL_CLINICS: RegionClinics[] = [
       { no: "80", name: "Global Evangelical Mission hospital", location: "Apromase", tel: "243337639" },
       { no: "81", name: "Dakopong hospital", location: "Adako Jackie", tel: "244795413" },
       { no: "82", name: "Victory maternity home", location: "Tech-Ayigya", tel: "244567802" },
-      { no: "83", name: "Awurade Tumi clinic", location: "Kotwi", tel: "548701778" },
       { no: "84", name: "Gary Marvin hospital", location: "Kotwi", tel: "244386978" },
       { no: "85", name: "Ama Nyame medical centre", location: "Boankra", tel: "241635422" },
       { no: "86", name: "Rev. Walker hospital", location: "Fumesua", tel: "546223613" },
@@ -142,7 +141,7 @@ export const REGIONAL_CLINICS: RegionClinics[] = [
       { no: "105", name: "Adas clinic", location: "Aboabo old market", tel: "24602808" },
       { no: "106", name: "Marshal health centre", location: "Katariga", tel: "547656868" },
       { no: "107", name: "Church of Christ health centre", location: "Yendi", tel: "241943779" },
-      { no: "108", name: "Amat_zak memorial maternity Home", location: "Kakpagyili", tel: "244948740" }
+      { no: "108", name: "Amat-Zak memorial maternity Home", location: "Kakpagyili", tel: "244948740" }
     ]
   },
   {
@@ -175,7 +174,7 @@ export const REGIONAL_CLINICS: RegionClinics[] = [
       { no: "117", name: "Pentecost hospital", location: "Tarkwa Main station", tel: "242574729" },
       { no: "118", name: "Ami memorial Hospital", location: "Tarkwa Na about Road", tel: "244377076" },
       { no: "119", name: "Henbaab Clinic", location: "Takoradi", tel: "0203001834" },
-      { no: "120", name: "New Crystal Hosptial", location: "Takoradi", tel: "0245213904" }
+      { no: "120", name: "New Crystal Hospital", location: "Takoradi", tel: "0245213904" }
     ]
   },
   {

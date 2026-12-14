@@ -83,8 +83,7 @@ export class FeedbackService {
       return await readJsonResponse<FeedbackResponse>(response);
     } catch (error) {
       logger.error('Failed to submit feedback', error);
-      // Don't throw - feedback errors shouldn't break user experience
-      return { status: 'received' };
+      throw error;
     }
   }
 }

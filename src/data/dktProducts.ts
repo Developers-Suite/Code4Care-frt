@@ -21,9 +21,9 @@ export interface DKTSupportLine {
 export const dktSupportLines: DKTSupportLine[] = [
   {
     region: "Head Office",
-    location: "Dzorwulu, Accra",
+    location: "Dr Amilcar Cabral Close, Airport, Accra",
     phone: "0302772799",
-    email: "info@dktghana.org"
+    email: "info@dktawa.org"
   },
   {
     region: "Volta Region",
@@ -90,135 +90,133 @@ export const dktSupportLines: DKTSupportLine[] = [
 export const dktProducts: DKTProduct[] = [
   // --- EMERGENCY PILLS (Female) ---
   {
-    id: "lydia-postpil-1",
-    name: "Lydia Postpil (1 Pill)",
+    id: "lydia-postpil",
+    name: "Lydia Postpil",
     category: "emergencyPills",
     gender: "female",
-    description: "Single-dose emergency contraceptive pill for rapid post-unprotected sex protection.",
-    uses: ["Emergency pregnancy prevention", "Unprotected intercourse protection", "Contraceptive failure backup"],
-    whereToGet: ["Pharmacies nationwide", "DKT partner clinics", "Health centers"],
+    description: "Single-tablet levonorgestrel emergency contraceptive pill used up to 72 hours after unprotected sex. Does not protect against STIs.",
+    uses: ["Emergency pregnancy prevention within 72 hours", "Unprotected intercourse backup", "Contraceptive failure backup"],
+    whereToGet: ["Lydia Partner Pharmacies", "Lydia Partner Clinics", "Pharmacies nationwide"],
     priceRange: "GH₵ 10-20",
-    availability: "Widely available"
-  },
-  {
-    id: "lydia-postpil-2",
-    name: "Lydia Postpil (2 Pills)",
-    category: "emergencyPills",
-    gender: "female",
-    description: "Double-dose emergency contraceptive pill for post-unprotected intercourse prevention.",
-    uses: ["Emergency pregnancy prevention", "Flexible dosing backup", "Contraceptive failure protection"],
-    whereToGet: ["Pharmacies nationwide", "DKT partner clinics", "Health centers"],
-    priceRange: "GH₵ 10-20",
-    availability: "Widely available"
+    availability: "Available in 9 of 10 pharmacies in Ghana"
   },
 
   // --- DAILY CONTRACEPTIVE PILLS (Female) ---
   {
     id: "lydia-ocp",
-    name: "Lydia OCP",
+    name: "Lydia Oral Daily Contraceptive Pill (with Iron)",
     category: "dailyPills",
     gender: "female",
-    description: "Daily oral contraceptive pills (DOCP) providing regular, reliable pregnancy prevention and cycle regulation.",
+    description: "28-pill daily oral contraceptive pack (21 active pills + 7 iron pills). Provider assessment needed before starting; does not protect against STIs.",
     uses: ["Daily pregnancy prevention", "Cycle regulation", "Menstrual pain relief"],
-    whereToGet: ["Pharmacies countrywide", "Family planning clinics", "DKT outlets"],
+    whereToGet: ["Lydia Partner Pharmacies", "Lydia Partner Clinics", "Pharmacies countrywide"],
     priceRange: "GH₵ 8-18 per pack",
     availability: "Continuously available"
   },
   {
     id: "lydia-daphne",
-    name: "Lydia Daphne",
+    name: "Lydia Daphne (Prescription Only)",
     category: "dailyPills",
     gender: "female",
-    description: "Low-dose combined daily oral contraceptive pill under the Lydia brand for effective birth control and acne management.",
-    uses: ["Daily pregnancy prevention", "Hormonal balance", "Cycle regulation"],
-    whereToGet: ["Pharmacies countrywide", "Family planning clinics", "DKT outlets"],
+    description: "Prescription-only 21-tablet combined oral contraceptive with anti-androgen effect. A healthcare provider must assess suitability before use; does not protect against STIs.",
+    uses: ["Prescription contraception", "Doctor-supervised hormonal care"],
+    whereToGet: ["Lydia Partner Pharmacies (with prescription)", "Lydia Partner Clinics", "Family planning clinics"],
     priceRange: "GH₵ 10-25 per pack",
-    availability: "Widely available"
+    availability: "Prescription required"
   },
 
   // --- INTRAUTERINE CONTRACEPTIVE DEVICES (IUCD/IUD) (Female) ---
   {
     id: "lydia-safeload-iud",
-    name: "Lydia Safeload IUD",
+    name: "Lydia Safeload TCu 380A",
     category: "iud",
     gender: "female",
-    description: "A small, non-hormonal, flexible T-shape intrauterine contraceptive device.",
+    description: "T-shaped, non-hormonal copper IUD placed and removed by a trained provider, offering up to 10 years of reversible protection. Does not protect against STIs.",
     uses: ["Long-term non-hormonal contraception", "Up to 10-year pregnancy prevention", "Reversible birth control"],
-    whereToGet: ["Family planning clinics", "Hospitals", "DKT partner facilities"],
+    whereToGet: ["Lydia Partner Clinics", "Family planning clinics", "Hospitals"],
     priceRange: "GH₵ 30-60",
     availability: "Available at trained clinics"
   },
   {
     id: "lydia-sleek-iud",
-    name: "Lydia Sleek IUD",
+    name: "Lydia Sleek Cu 375",
     category: "iud",
     gender: "female",
-    description: "A small, non-hormonal, flexible U-shape intrauterine contraceptive device designed for enhanced placement comfort.",
-    uses: ["Long-term non-hormonal contraception", "Comfort-focused design", "Reversible birth control"],
-    whereToGet: ["Family planning clinics", "Hospitals", "DKT partner facilities"],
+    description: "U-shaped, non-hormonal copper IUD placed and removed by a trained provider, offering up to 5 years of reversible protection. Does not protect against STIs.",
+    uses: ["Long-term non-hormonal contraception", "Up to 5-year pregnancy prevention", "Reversible birth control"],
+    whereToGet: ["Lydia Partner Clinics", "Family planning clinics", "Hospitals"],
     priceRange: "GH₵ 30-60",
     availability: "Available at trained clinics"
   },
 
   // --- CONTRACEPTIVE INJECTABLES (Female) ---
   {
-    id: "lydia-fem-3-injections",
-    name: "Lydia FEM 3 Injections",
+    id: "femject",
+    name: "Femject",
     category: "injectables",
     gender: "female",
-    description: "3-month hormonal contraceptive injection providing long-acting protection.",
+    description: "3-month progestin-only injectable contraceptive given by a trained provider. Does not protect against STIs.",
+    uses: ["3-month pregnancy prevention", "Estrogen-free discreet birth control", "Suitable while breastfeeding (provider advised)"],
+    whereToGet: ["Lydia Partner Clinics", "Health centers", "Family planning clinics"],
+    priceRange: "GH₵ 15-30 per injection",
+    availability: "Available at health facilities"
+  },
+  {
+    id: "dmpa-sc-sayana-press",
+    name: "DMPA-SC (Sayana Press)",
+    category: "injectables",
+    gender: "female",
+    description: "3-month injectable given under the skin in a prefilled injector. Self-injection is only after training by a provider; does not protect against STIs.",
+    uses: ["3-month pregnancy prevention", "Discreet quarterly contraception", "Helps with irregular or heavy periods"],
+    whereToGet: ["Lydia Partner Clinics", "Family planning clinics", "Health centers"],
+    priceRange: "GH₵ 15-30 per injection",
+    availability: "Available at trained facilities"
+  },
+  {
+    id: "lydia-fem-3-injections",
+    name: "Lydia Fem 3",
+    category: "injectables",
+    gender: "female",
+    description: "3-month combined hormonal contraceptive injection given by a health professional. Does not protect against STIs.",
     uses: ["3-month pregnancy prevention", "Discreet birth control", "Minimal maintenance contraception"],
-    whereToGet: ["Health centers", "Family planning clinics", "DKT service points"],
+    whereToGet: ["Lydia Partner Clinics", "Health centers", "Family planning clinics"],
     priceRange: "GH₵ 15-30 per injection",
     availability: "Available at health facilities"
   },
 
   // --- IMPLANTS (Female) ---
   {
+    id: "implanon-nxt",
+    name: "Implanon NXT",
+    category: "implants",
+    gender: "female",
+    description: "Single-rod subdermal implant placed and removed by a trained provider, providing up to 3 years of reversible protection. Does not protect against STIs.",
+    uses: ["Long-acting reversible contraception", "Up to 3-year pregnancy prevention", "Low maintenance birth control"],
+    whereToGet: ["Lydia Partner Clinics", "Implant-trained clinics", "Hospitals"],
+    priceRange: "GH₵ 120-250",
+    availability: "Available at trained service points"
+  },
+  {
+    id: "jadelle",
+    name: "Jadelle",
+    category: "implants",
+    gender: "female",
+    description: "Two-rod subdermal implant placed and removed by a trained provider, providing up to 5 years of reversible protection. Does not protect against STIs.",
+    uses: ["Long-acting reversible contraception", "Up to 5-year pregnancy prevention", "No daily action needed"],
+    whereToGet: ["Lydia Partner Clinics", "Implant-trained clinics", "Hospitals"],
+    priceRange: "GH₵ 120-250",
+    availability: "Available at trained service points"
+  },
+  {
     id: "levoplant",
     name: "Levoplant",
     category: "implants",
     gender: "female",
-    description: "Double-rod contraceptive implant providing up to 3 years of continuous reversible protection.",
+    description: "Two-rod subdermal contraceptive implant placed and removed by a trained provider, offering 3 years of reversible protection. Does not protect against STIs.",
     uses: ["Long-acting reversible contraception", "3-year pregnancy prevention", "Low maintenance birth control"],
-    whereToGet: ["Implant-trained clinics", "Hospitals", "DKT partner facilities"],
+    whereToGet: ["Lydia Partner Clinics", "Implant-trained clinics", "Hospitals"],
     priceRange: "GH₵ 120-250",
     availability: "Available at trained service points"
-  },
-
-  // --- MEDICAL ABORTION PILLS & KITS (Female) ---
-  {
-    id: "mafem",
-    name: "MaFem",
-    category: "abortionKits",
-    gender: "female",
-    description: "Misoprostol-only medication for safe uterine care and medical reproductive management.",
-    uses: ["Medical abortion care", "Obstetric and gynecological care"],
-    whereToGet: ["Licensed health facilities", "DKT partner clinics", "Pharmacies with prescription"],
-    priceRange: "GH₵ 25-50",
-    availability: "Available via licensed health providers"
-  },
-  {
-    id: "miso-fem",
-    name: "Miso-Fem",
-    category: "abortionKits",
-    gender: "female",
-    description: "Misoprostol-only medication formulated for reproductive health procedures.",
-    uses: ["Medical abortion care", "Gynecological management"],
-    whereToGet: ["Licensed health facilities", "Pharmacies with prescription", "DKT clinics"],
-    priceRange: "GH₵ 25-50",
-    availability: "Available via licensed health providers"
-  },
-  {
-    id: "ipas-mva-kit",
-    name: "Ipas MVA Kit",
-    category: "abortionKits",
-    gender: "female",
-    description: "Manual Vacuum Aspiration (MVA) clinical kit for safe uterine evacuation procedures.",
-    uses: ["Clinical uterine evacuation", "Facility-based post-abortion care", "Reproductive healthcare"],
-    whereToGet: ["Hospitals", "Licensed clinics", "Clinical procurement channels"],
-    priceRange: "Facility procurement pricing",
-    availability: "For trained healthcare providers and facilities"
   },
 
   // --- CONDOMS (Male) ---
@@ -227,9 +225,9 @@ export const dktProducts: DKTProduct[] = [
     name: "Fiesta Extra Thin Condom",
     category: "condoms",
     gender: "male",
-    description: "Ultra-thin latex condoms engineered for maximum sensitivity and natural feeling.",
-    uses: ["Pregnancy prevention", "STI protection", "Enhanced sensitivity"],
-    whereToGet: ["Pharmacies nationwide", "Supermarkets", "DKT partner outlets", "Retail shops"],
+    description: "Very thin natural rubber latex condoms designed for a closest-to-bare feel (3 pack). Protects against pregnancy and STIs including HIV.",
+    uses: ["Pregnancy prevention", "STI protection", "Closest-to-bare feel"],
+    whereToGet: ["Lydia Partner Pharmacies", "Pharmacies nationwide", "Supermarkets"],
     priceRange: "GH₵ 3-7 per pack",
     availability: "Widely available"
   },
@@ -238,9 +236,9 @@ export const dktProducts: DKTProduct[] = [
     name: "Fiesta All Night Condom",
     category: "condoms",
     gender: "male",
-    description: "Condoms pre-treated with delay lubricant to help prolong intimacy.",
+    description: "Smooth natural rubber latex condoms with 8.5% benzocaine delay gel for longer-lasting intimacy (3 pack). Protects against pregnancy and STIs.",
     uses: ["Pregnancy prevention", "STI protection", "Extended endurance"],
-    whereToGet: ["Pharmacies", "Supermarkets", "Retail outlets", "DKT partner outlets"],
+    whereToGet: ["Lydia Partner Pharmacies", "Pharmacies", "Supermarkets"],
     priceRange: "GH₵ 4-8 per pack",
     availability: "Widely available"
   },
@@ -249,86 +247,53 @@ export const dktProducts: DKTProduct[] = [
     name: "Fiesta Dotted Condom",
     category: "condoms",
     gender: "male",
-    description: "Textured condoms featuring raised dots for heightened stimulation.",
+    description: "Textured latex condoms with 500+ raised dots for heightened sensation (3 pack). Protects against pregnancy and STIs.",
     uses: ["Pregnancy prevention", "STI protection", "Textured stimulation"],
-    whereToGet: ["Pharmacies", "Supermarkets", "Retail outlets", "DKT partner outlets"],
+    whereToGet: ["Lydia Partner Pharmacies", "Pharmacies", "Supermarkets"],
     priceRange: "GH₵ 3-7 per pack",
     availability: "Widely available"
   },
   {
     id: "fiesta-classic",
-    name: "Fiesta Classic Condom",
+    name: "Fiesta Classic (Extra Lube) Condom",
     category: "condoms",
     gender: "male",
-    description: "Reliable smooth latex condoms for everyday safe sex protection.",
-    uses: ["Pregnancy prevention", "STI protection", "Everyday safe sex"],
-    whereToGet: ["Pharmacies nationwide", "Supermarkets", "Retail shops", "DKT outlets"],
+    description: "Extremely well lubricated smooth latex condoms for extra comfort and confidence (3 pack). Protects against pregnancy and STIs.",
+    uses: ["Pregnancy prevention", "STI protection", "Extra comfort & dryness relief"],
+    whereToGet: ["Lydia Partner Pharmacies", "Pharmacies nationwide", "Supermarkets"],
     priceRange: "GH₵ 2-6 per pack",
     availability: "Widely available"
-  },
-  {
-    id: "fiesta-dumsor",
-    name: "Fiesta Dumsor Condom",
-    category: "condoms",
-    gender: "male",
-    description: "Fun glow-in-the-dark condoms designed to light up intimate moments.",
-    uses: ["Pregnancy prevention", "STI protection", "Novelty and fun intimacy"],
-    whereToGet: ["Pharmacies", "Supermarkets", "DKT partner outlets", "Online platforms"],
-    priceRange: "GH₵ 4-8 per pack",
-    availability: "Available in major towns"
   },
   {
     id: "fiesta-strawberry",
     name: "Fiesta Strawberry Condom",
     category: "condoms",
     gender: "male",
-    description: "Strawberry-flavored and scented lubricated condoms for oral and genital pleasure.",
-    uses: ["Pregnancy prevention", "STI protection", "Flavored intimacy"],
-    whereToGet: ["Pharmacies nationwide", "Supermarkets", "Retail shops"],
+    description: "Red, ribbed, strawberry-scented and flavoured lubricated condoms suitable for oral and genital sex (3 pack).",
+    uses: ["Pregnancy prevention", "STI protection", "Flavoured & textured intimacy"],
+    whereToGet: ["Lydia Partner Pharmacies", "Pharmacies nationwide", "Supermarkets"],
     priceRange: "GH₵ 3-7 per pack",
     availability: "Widely available"
   },
   {
     id: "fiesta-fruity",
-    name: "Fiesta Fruity Condom",
+    name: "Fiesta Fruity (3-in-1) Condom",
     category: "condoms",
     gender: "male",
-    description: "Tutti-Frutti multi-flavor condoms adding variety and scent to protection.",
-    uses: ["Pregnancy prevention", "STI protection", "Multi-flavor experience"],
-    whereToGet: ["Pharmacies", "Supermarkets", "DKT partner outlets"],
+    description: "Dark purple tutti-frutti scented and flavoured condoms, contoured, ribbed, and dotted, suitable for oral sex (3 pack).",
+    uses: ["Pregnancy prevention", "STI protection", "Maximum texture & flavour"],
+    whereToGet: ["Lydia Partner Pharmacies", "Pharmacies", "Supermarkets"],
     priceRange: "GH₵ 3-7 per pack",
     availability: "Widely available"
-  },
-  {
-    id: "fiesta-party-pack",
-    name: "Fiesta Party Pack Condom",
-    category: "condoms",
-    gender: "male",
-    description: "Assorted pack of various Fiesta condom styles for variety and convenience.",
-    uses: ["Pregnancy prevention", "STI protection", "Variety pack"],
-    whereToGet: ["Major pharmacies", "Supermarkets", "DKT distribution points"],
-    priceRange: "GH₵ 10-20 per pack",
-    availability: "Available in urban centers"
-  },
-  {
-    id: "fiesta-vibe",
-    name: "Fiesta Vibe Condom",
-    category: "condoms",
-    gender: "male",
-    description: "Condom pack bundled with a vibrating ring for enhanced mutual pleasure.",
-    uses: ["Pregnancy prevention", "STI protection", "Mutual stimulation"],
-    whereToGet: ["Select pharmacies", "DKT partner facilities", "Online stores"],
-    priceRange: "GH₵ 15-25 per pack",
-    availability: "Available in select locations"
   },
   {
     id: "kiss-classic",
     name: "Kiss Classic Condom",
     category: "condoms",
     gender: "male",
-    description: "Affordable and reliable classic lubricated latex condoms.",
+    description: "Smooth, transparent, lightly lubricated latex condoms for clean, reliable everyday protection (3 pack).",
     uses: ["Pregnancy prevention", "STI protection", "Accessible safe sex"],
-    whereToGet: ["Pharmacies countrywide", "Community shops", "DKT outlets"],
+    whereToGet: ["Lydia Partner Pharmacies", "Pharmacies countrywide", "Community shops"],
     priceRange: "GH₵ 2-5 per pack",
     availability: "Widely available nationwide"
   },
@@ -337,9 +302,9 @@ export const dktProducts: DKTProduct[] = [
     name: "Kiss Strawberry Condom",
     category: "condoms",
     gender: "male",
-    description: "Strawberry-scented lubricated latex condoms for comfortable protection.",
-    uses: ["Pregnancy prevention", "STI protection", "Fragrant pleasure"],
-    whereToGet: ["Pharmacies countrywide", "Community shops", "Supermarkets"],
+    description: "Red, strawberry-scented lubricated latex condoms for comfortable protection (3 pack).",
+    uses: ["Pregnancy prevention", "STI protection", "Scented intimacy"],
+    whereToGet: ["Lydia Partner Pharmacies", "Pharmacies countrywide", "Supermarkets"],
     priceRange: "GH₵ 2-5 per pack",
     availability: "Widely available"
   },
@@ -350,9 +315,9 @@ export const dktProducts: DKTProduct[] = [
     name: "Fiesta Strawberry Gel",
     category: "sexGels",
     gender: "both",
-    description: "Strawberry-scented, water-based intimacy lubricant for reduced friction and comfort.",
+    description: "40 ml strawberry-scented, water-based, latex-safe personal lubricant for reduced friction and comfort.",
     uses: ["Enhanced intimacy comfort", "Condom compatibility", "Reduced friction and dryness"],
-    whereToGet: ["Pharmacies nationwide", "Supermarkets", "DKT partner outlets"],
+    whereToGet: ["Lydia Partner Pharmacies", "Pharmacies nationwide", "Supermarkets"],
     priceRange: "GH₵ 15-30",
     availability: "Widely available"
   },
@@ -361,9 +326,9 @@ export const dktProducts: DKTProduct[] = [
     name: "Kiss Strawberry Gel",
     category: "sexGels",
     gender: "both",
-    description: "Strawberry-scented intimate sexual gel lubricant designed for smooth pleasure.",
-    uses: ["Enhanced intimacy comfort", "Lubrication", "Condom compatibility"],
-    whereToGet: ["Pharmacies nationwide", "Supermarkets", "Community health outlets"],
+    description: "More affordable water-based strawberry gel lubricant designed for smooth, comfortable intimacy with latex condoms.",
+    uses: ["Enhanced intimacy comfort", "Affordable lubrication", "Condom compatibility"],
+    whereToGet: ["Lydia Partner Pharmacies", "Pharmacies nationwide", "Community health outlets"],
     priceRange: "GH₵ 10-25",
     availability: "Widely available"
   }

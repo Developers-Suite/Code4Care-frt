@@ -26,7 +26,6 @@ const CATEGORY_META: Record<string, { label: string; icon: LucideIcon }> = {
   iud: { label: "IUCD / IUD", icon: HeartPulse },
   injectables: { label: "Injectables", icon: Syringe },
   implants: { label: "Implants", icon: Sparkles },
-  abortionKits: { label: "Medical Abortion Pills & Kits", icon: Pill },
   condoms: { label: "Condoms", icon: ShieldCheck },
   sexGels: { label: "Sex Gels", icon: Droplets },
 };

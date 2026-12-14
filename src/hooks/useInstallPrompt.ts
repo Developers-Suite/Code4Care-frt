@@ -12,30 +12,29 @@ export const useInstallPrompt = () => {
 
   useEffect(() => {
     // Check localStorage for previous dismissal
-    const wasDismissed = localStorage.getItem('pwa_install_dismissed') === 'true';
-    setIsDismissed(wasDismissed);
-    console.log('[PWA] Checking dismissal status:', wasDismissed);
+    try {
+      const wasDismissed = localStorage.getItem('pwa_install_dismissed') === 'true';
+      setIsDismissed(wasDismissed);
+    } catch {
+      setIsDismissed(false);
+    }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       // Prevent the mini-infobar from appearing
       e.preventDefault();
       const event = e as BeforeInstallPromptEvent;
-      console.log('[PWA] beforeinstallprompt event fired');
       setInstallPrompt(event);
       setIsInstallable(true);
     };
 
     const handleAppInstalled = () => {
-      console.log('[PWA] App was installed successfully');
       setInstallPrompt(null);
       setIsInstallable(false);
-      localStorage.removeItem('pwa_install_dismissed');
+      try { localStorage.removeItem('pwa_install_dismissed'); } catch {}
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
-
-    console.log('[PWA] Listeners attached');
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -55,12 +54,9 @@ export const useInstallPrompt = () => {
       const { outcome } = await installPrompt.userChoice;
       
       if (outcome === 'accepted') {
-        console.log('[PWA] User accepted installation');
         setInstallPrompt(null);
         setIsInstallable(false);
-        localStorage.removeItem('pwa_install_dismissed');
-      } else {
-        console.log('[PWA] User dismissed installation prompt');
+        try { localStorage.removeItem('pwa_install_dismissed'); } catch {}
       }
     } catch (error) {
       console.error('[PWA] Installation failed:', error);
@@ -68,16 +64,14 @@ export const useInstallPrompt = () => {
   };
 
   const handleDismiss = () => {
-    console.log('[PWA] User dismissed install banner');
     setIsDismissed(true);
-    localStorage.setItem('pwa_install_dismissed', 'true');
+    try { localStorage.setItem('pwa_install_dismissed', 'true'); } catch {}
     setInstallPrompt(null);
   };
 
   const resetDismissal = () => {
-    console.log('[PWA] Resetting PWA dismissal flag');
     setIsDismissed(false);
-    localStorage.removeItem('pwa_install_dismissed');
+    try { localStorage.removeItem('pwa_install_dismissed'); } catch {}
   };
 
   return {

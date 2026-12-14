@@ -93,7 +93,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </div>
             </div>
 
-            {this.state.error && (
+            {this.state.error && !import.meta.env.PROD && (
               <div className="mb-6 p-4 bg-blue-50 rounded-2xl border border-blue-100">
                 <h3 className="text-sm font-semibold text-blue-700 mb-2">Error Details</h3>
                 <p className="text-xs text-blue-700 font-mono break-words">

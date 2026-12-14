@@ -41,23 +41,26 @@ interface AuditLogResponse {
   page: number;
 }
 
+import { AuthService } from '@/services/authService';
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim();
 
-async function fetchAuditLogs(page: number, token?: string): Promise<AuditLogResponse | null> {
-  if (!API_BASE_URL) return null;
-  try {
-    const res = await fetch(`${API_BASE_URL}/admin/audit-logs?page=${page}&limit=20`, {
-      headers: {
-        Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    });
-    if (!res.ok) return null;
-    return await res.json() as AuditLogResponse;
-  } catch (e) {
-    logger.error('audit logs', e);
-    return null;
+async function fetchAuditLogs(page: number, token?: string): Promise<AuditLogResponse> {
+  if (!API_BASE_URL) {
+    throw new Error('VITE_API_BASE_URL is not configured');
   }
+  const url = new URL('/admin/audit-logs', API_BASE_URL);
+  url.searchParams.set('page', String(page));
+  url.searchParams.set('limit', '20');
+  const res = await AuthService.fetchWithAuth(
+    url.toString(),
+    { headers: { Accept: 'application/json' } },
+    token,
+  );
+  if (!res.ok) {
+    throw new Error(`Failed to fetch audit logs (HTTP ${res.status})`);
+  }
+  return await res.json() as AuditLogResponse;
 }
 
 function logsToExportData(logs: AuditLogEntry[], title = 'System Audit Log'): ExportData {
@@ -167,6 +170,7 @@ export function AdminAuditPage({ session }: AdminAuditPageProps) {
   const [auditTotal, setAuditTotal] = useState(0);
   const [auditPage, setAuditPage] = useState(1);
   const [auditLoading, setAuditLoading] = useState(true);
+  const [auditError, setAuditError] = useState<string | null>(null);
   const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
 
   const pageSize = 20;
@@ -174,12 +178,22 @@ export function AdminAuditPage({ session }: AdminAuditPageProps) {
   useEffect(() => {
     let mounted = true;
     setAuditLoading(true);
-    fetchAuditLogs(auditPage, session.accessToken).then((r) => {
-      if (!mounted) return;
-      setAuditLogs(r?.logs ?? []);
-      setAuditTotal(r?.total ?? 0);
-      setAuditLoading(false);
-    });
+    setAuditError(null);
+    fetchAuditLogs(auditPage, session.accessToken)
+      .then((r) => {
+        if (!mounted) return;
+        setAuditLogs(r?.logs ?? []);
+        setAuditTotal(r?.total ?? 0);
+        setAuditLoading(false);
+      })
+      .catch((err) => {
+        if (!mounted) return;
+        logger.error('audit logs', err);
+        setAuditError(err instanceof Error ? err.message : 'Unable to load audit logs.');
+        setAuditLogs([]);
+        setAuditTotal(0);
+        setAuditLoading(false);
+      });
     return () => { mounted = false; };
   }, [auditPage, session.accessToken]);
 
@@ -238,6 +252,8 @@ export function AdminAuditPage({ session }: AdminAuditPageProps) {
                       ))}
                     </tr>
                   ))
+                ) : auditError ? (
+                  <tr><td colSpan={7} className="px-4 py-8 text-center text-sm text-rose-600">{auditError}</td></tr>
                 ) : auditLogs.length === 0 ? (
                   <tr><td colSpan={7} className="px-4 py-8 text-center text-sm text-gray-400">No audit logs found</td></tr>
                 ) : auditLogs.map((log) => (

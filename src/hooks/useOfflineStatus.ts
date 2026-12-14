@@ -7,11 +7,12 @@ export const useOfflineStatus = () => {
   const [wasOffline, setWasOffline] = useState(false);
 
   useEffect(() => {
+    let hideTimer: ReturnType<typeof setTimeout> | null = null;
     const handleOnline = () => {
       setIsOnline(true);
       setWasOffline(true);
-      // Auto-hide after a delay
-      setTimeout(() => setWasOffline(false), 3000);
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => setWasOffline(false), 3000);
     };
 
     const handleOffline = () => {
@@ -22,6 +23,7 @@ export const useOfflineStatus = () => {
     window.addEventListener('offline', handleOffline);
 
     return () => {
+      if (hideTimer) clearTimeout(hideTimer);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };

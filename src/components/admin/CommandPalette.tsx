@@ -60,7 +60,7 @@ export function CommandPalette({
   ];
 
   const items: CommandItem[] = useMemo(() => {
-    const userRole = role || 'admin';
+    const userRole = role || 'consultant';
     const list: CommandItem[] = [];
 
     // Filter navigation based on RBAC
@@ -138,7 +138,10 @@ export function CommandPalette({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-gray-900/40 backdrop-blur-xs">
+      <div
+        className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-gray-900/40 backdrop-blur-xs"
+        onClick={onClose}
+      >
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: -10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}

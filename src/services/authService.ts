@@ -186,6 +186,9 @@ function isTokenExpired(accessToken?: string): boolean {
   }
 
   const expiryTimestamp = parseInt(expiryTime, 10);
+  if (Number.isNaN(expiryTimestamp)) {
+    return true;
+  }
   const currentTime = new Date().getTime();
   // Consider token expired if 5 minutes or less remaining
   const bufferTime = 5 * 60 * 1000;
@@ -386,15 +389,15 @@ export class AuthService {
    */
   static async logout(accessToken?: string): Promise<void> {
     const token = accessToken || this.getAccessToken();
+    const refreshToken = this.getRefreshToken();
 
-    if (token) {
-      const refreshToken = this.getRefreshToken();
+    if (token || refreshToken) {
       try {
         await fetch(buildUrl(ADMIN_LOGOUT_PATH), {
           method: 'POST',
-          headers: buildHeaders(token),
+          headers: buildHeaders(token || undefined),
           body: JSON.stringify({
-            access_token: token,
+            ...(token ? { access_token: token } : {}),
             ...(refreshToken ? { refresh_token: refreshToken } : {}),
           }),
         });

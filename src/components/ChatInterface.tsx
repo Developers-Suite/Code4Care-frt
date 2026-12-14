@@ -52,18 +52,12 @@ const CHATBOT_AVATAR_SRC = "/logo/3.png";
 const cleanDashes = (str: string): string => {
   if (!str) return '';
   return str
-    .replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\u2212\uFE58\uFE63\uFF0D]/g, ', ')
-    .replace(/\bstep[-\s]+by[-\s]+step\b/gi, 'step by step')
-    .replace(/\bside[-\s]+effects?\b/gi, 'side effects')
-    .replace(/\bnon[-\s]+latex\b/gi, 'non latex')
-    .replace(/\bstress[-\s]+free\b/gi, 'stress free')
-    .replace(/(\w)-(\w)/g, '$1 $2')
+    .replace(/\s*[\u2010\u2011\u2012\u2013\u2014\u2015\u2212\uFE58\uFE63\uFF0D]\s*/g, ', ')
     .replace(/--/g, ', ')
-    .replace(/\s+-\s+/g, ', ')
-    .replace(/-/g, ' ')
+    .replace(/(?<=\S)\s+-\s+(?=\S)/g, ', ')
     .replace(/\s*,\s*,+/g, ',')
     .replace(/\s*,\s*\./g, '.')
-    .replace(/\s{2,}/g, ' ')
+    .replace(/[ \t]{2,}/g, ' ')
     .trim();
 };
 
@@ -296,16 +290,28 @@ export function ChatInterface({
     messages.forEach((m, idx) => {
       const lower = m.text.toLowerCase();
       if (
-        lower.includes('concluded the session') ||
-        lower.includes('concluded') ||
-        lower.includes('session ended')
+        m.sender !== 'user' &&
+        (
+          lower.includes('concluded the session') ||
+          lower.includes('has ended this session') ||
+          lower.includes('session ended') ||
+          lower.includes('back with you so you')
+        )
       ) {
         lastConclusionIdx = idx;
       }
       if (
-        (m.sender === 'user' && (lower.includes('live counselor') || lower.includes('trained counselor') || lower.includes('consultant'))) ||
-        lower.includes('transferring you right away') ||
-        lower.includes('connecting you now')
+        (m.sender === 'user' && (
+          lower.includes('live counselor') ||
+          lower.includes('trained counselor') ||
+          lower.includes('talk to a consultant') ||
+          lower.includes('speak with a consultant')
+        )) ||
+        (m.sender !== 'user' && (
+          lower.includes('transferring you right away') ||
+          lower.includes('connecting you now') ||
+          lower.includes('passing you over to one of our live counselors')
+        ))
       ) {
         lastRequestIdx = idx;
       }
@@ -391,6 +397,7 @@ export function ChatInterface({
 
   // Continuously poll while session is active so counselor takeover and messages are received immediately
   useEffect(() => {
+    lastPolledMessageIdRef.current = undefined;
     if (!sessionId) return;
 
     // Immediate poll
@@ -433,12 +440,13 @@ export function ChatInterface({
     }]);
   };
 
-  const handleSend = async (presetMessage?: string) => {
+  const handleSend = async (presetMessage?: string, forceLiveRequest: boolean = false) => {
+    if (isTyping) return;
     const outgoingMessage = (presetMessage ?? inputValue).trim();
     if (!outgoingMessage) return;
 
-    // Kill switch engaged: keep the bot API untouched and hand the user to a human.
-    if (botKilled) {
+    // Kill switch pauses AI replies, but still lets live takeover messages or live counselor requests through.
+    if (botKilled && !isHumanTakeover && !forceLiveRequest) {
       setInputValue("");
       setIsLiveCounselorRequested(true);
       setTakeoverStatus((current) => current === "live" ? current : "queued");
@@ -517,7 +525,8 @@ export function ChatInterface({
           language: languageCode,
           session_id: sessionId,
         },
-        { ageRange, genderIdentity, region }
+        { ageRange, genderIdentity, region },
+        { bypassKillSwitch: isHumanTakeover || forceLiveRequest }
       );
 
       // Sync to the backend-assigned session UUID so all messages land in the same conversation
@@ -655,7 +664,7 @@ export function ChatInterface({
     if (takeoverStatus === "live") return;
     setTakeoverStatus("queued");
     setTakeoverModalOpen(true);
-    handleSend(t('chat.requestLiveAgent', 'I would like to speak with a live counselor please.'));
+    void handleSend(t('chat.requestLiveAgent', 'I would like to speak with a live counselor please.'), true);
   };
 
   useEffect(() => {
@@ -1047,8 +1056,8 @@ export function ChatInterface({
           </button>
 
           <Button
-            onClick={() => { handleSend(); }}
-            disabled={!inputValue.trim()}
+            onClick={() => { void handleSend(); }}
+            disabled={!inputValue.trim() || isTyping}
             className="h-11 w-11 sm:h-12 sm:w-12 rounded-full bg-blue-600 hover:bg-white text-white hover:text-blue-600 border border-blue-600 hover:border-blue-600 shadow-lg shadow-blue-100 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center"
           >
             <Send className="w-5 h-5 text-current" />

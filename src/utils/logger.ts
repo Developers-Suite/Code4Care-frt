@@ -3,7 +3,7 @@
  * Silences logs in production to prevent console pollution.
  */
 
-const isProd = import.meta.env.VITE_ENV === 'production';
+const isProd = import.meta.env.PROD || import.meta.env.VITE_ENV === 'production';
 
 export const logger = {
   log: (...args: any[]) => {

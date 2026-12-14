@@ -218,58 +218,71 @@ export function generateReportFromAnalytics(
 
   // Demographics section
   if (reportType === 'demographics' || reportType === 'overview' || reportType === 'full') {
+    const demoObj = (analyticsData?.demographics || {}) as Record<string, any>;
+    const ageRangeMap = (getNested<Record<string, any>>(demoObj, 'ageRange', 'age_range') || {}) as Record<string, any>;
+    const totalActive = getNumber(demoObj, 'totalActiveUsers', 'total_active_users') || 1;
     sections.push({
       title: 'User Demographics',
       content: `User base analysis shows diverse demographic distribution. The system serves users across multiple age ranges and geographic regions, with strong representation from key demographic segments.`,
-      data: Object.entries(getNested(analyticsData, 'demographics', 'ageRange') || {})
+      data: Object.entries(ageRangeMap)
         .slice(0, 5)
-        .map(([ageRange, total]: [string, any]) => ({
-          Category: ageRange,
-          Users: total,
-          Percentage: `${Math.round((Number(total) / (getNumber(getNested(analyticsData, 'demographics') as Record<string, any>, 'totalActiveUsers', 'total_active_users') || 1)) * 100)}%`,
-        })),
+        .map(([ageRange, rawTotal]) => {
+          const count = typeof rawTotal === 'object' && rawTotal !== null
+            ? Number(rawTotal.count ?? rawTotal.value ?? 0)
+            : Number(rawTotal ?? 0);
+          const safeCount = Number.isFinite(count) ? count : 0;
+          return {
+            Category: ageRange,
+            Users: safeCount,
+            Percentage: `${Math.round((safeCount / totalActive) * 100)}%`,
+          };
+        }),
     });
   }
 
   // Safety section
   if (reportType === 'safety' || reportType === 'overview' || reportType === 'full') {
+    const safetyObj = (analyticsData?.safety || analyticsData?.safetyMetrics || {}) as Record<string, any>;
     const totalSafetyEvents =
-      (getNumber(getNested(analyticsData, 'safety') as Record<string, any>, 'panicExitsTotal', 'panic_exits_total', 'panic_exits') || 0) +
-      (getNumber(getNested(analyticsData, 'safety') as Record<string, any>, 'crisisInterventionsTriggered', 'crisis_interventions_triggered', 'crisis_interventions') || 0);
+      (getNumber(safetyObj, 'panicExitsTotal', 'panic_exits_total', 'panic_exits') || 0) +
+      (getNumber(safetyObj, 'crisisInterventionsTriggered', 'crisis_interventions_triggered', 'crisis_interventions') || 0);
 
     sections.push({
       title: 'Safety & Incidents',
       content: `The platform recorded ${totalSafetyEvents} safety-related events requiring intervention. All incidents were handled according to established safety protocols with appropriate escalations and follow-ups.`,
-        data: [
-        { Metric: 'Panic Exits', Value: getNumber(getNested(analyticsData, 'safety') as Record<string, any>, 'panicExitsTotal', 'panic_exits_total', 'panic_exits') },
-        { Metric: 'Crisis Interventions', Value: getNumber(getNested(analyticsData, 'safety') as Record<string, any>, 'crisisInterventionsTriggered', 'crisis_interventions_triggered', 'crisis_interventions') },
-        { Metric: 'Escalated Risks', Value: getNumber(getNested(analyticsData, 'safety') as Record<string, any>, 'risksEscalatedToHuman', 'risks_escalated_to_human') },
-        { Metric: 'Followed Up', Value: getNumber(getNested(analyticsData, 'safety') as Record<string, any>, 'concernedUsersFollowedUp', 'concerned_users_followed_up') },
+      data: [
+        { Metric: 'Panic Exits', Value: getNumber(safetyObj, 'panicExitsTotal', 'panic_exits_total', 'panic_exits') },
+        { Metric: 'Crisis Interventions', Value: getNumber(safetyObj, 'crisisInterventionsTriggered', 'crisis_interventions_triggered', 'crisis_interventions') },
+        { Metric: 'Escalated Risks', Value: getNumber(safetyObj, 'risksEscalatedToHuman', 'risks_escalated_to_human') },
+        { Metric: 'Followed Up', Value: getNumber(safetyObj, 'concernedUsersFollowedUp', 'concerned_users_followed_up') },
       ],
     });
   }
 
   // Performance section
   if (reportType === 'performance' || reportType === 'overview' || reportType === 'full') {
+    const perfObj = (analyticsData?.performance || {}) as Record<string, any>;
     sections.push({
       title: 'System Performance',
-      content: `System performance metrics indicate stable and reliable operations. Response times remained consistently low with high uptime percentages ensuring uninterrupted user access.`,
+      content: `System performance metrics indicate stable and reliable operations.`,
       data: [
-        { Metric: 'Response Time', Value: `${getNumber(analyticsData?.performance, 'avgResponseTime', 'avg_response_time_ms', 'response_time_ms') || 150} ms` },
-        { Metric: 'System Uptime', Value: `${getNumber(analyticsData?.performance, 'systemUptime', 'system_uptime_percent', 'uptime_percent') || 99.9}%` },
-        { Metric: 'Success Rate', Value: `${getNumber(analyticsData?.performance, 'messageProcessingSuccess', 'message_processing_success_percent', 'success_rate') || 99.8}%` },
-        { Metric: 'Total Errors', Value: getNumber(analyticsData?.performance, 'crashesOrErrors', 'crashes_or_errors') || 0 },
+        { Metric: 'Response Time', Value: `${getNumber(perfObj, 'avgResponseTime', 'avg_response_time_ms', 'response_time_ms')} ms` },
+        { Metric: 'System Uptime', Value: `${getNumber(perfObj, 'systemUptime', 'system_uptime_percent', 'uptime_percent')}%` },
+        { Metric: 'Success Rate', Value: `${getNumber(perfObj, 'messageProcessingSuccess', 'message_processing_success_percent', 'success_rate')}%` },
+        { Metric: 'Total Errors', Value: getNumber(perfObj, 'crashesOrErrors', 'crashes_or_errors') },
       ],
     });
   }
 
   // Generate KPIs
   const kpis = [];
-  if (getNumber(getNested(analyticsData, 'demographics') as Record<string, any>, 'totalActiveUsers', 'total_active_users') > 0) {
-    kpis.push({ label: 'Active Users', value: getNumber(getNested(analyticsData, 'demographics') as Record<string, any>, 'totalActiveUsers', 'total_active_users') });
+  const demoKpiObj = (analyticsData?.demographics || {}) as Record<string, any>;
+  const summaryKpiObj = (analyticsData?.summary || {}) as Record<string, any>;
+  if (getNumber(demoKpiObj, 'totalActiveUsers', 'total_active_users') > 0) {
+    kpis.push({ label: 'Active Users', value: getNumber(demoKpiObj, 'totalActiveUsers', 'total_active_users') });
   }
-  if (getNumber(getNested(analyticsData, 'summary') as Record<string, any>, 'conversations_in_period', 'conversationsInPeriod') > 0) {
-    kpis.push({ label: 'Total Engagements', value: getNumber(getNested(analyticsData, 'summary') as Record<string, any>, 'conversations_in_period', 'conversationsInPeriod') });
+  if (getNumber(summaryKpiObj, 'conversations_in_period', 'conversationsInPeriod') > 0) {
+    kpis.push({ label: 'Total Engagements', value: getNumber(summaryKpiObj, 'conversations_in_period', 'conversationsInPeriod') });
   }
   if (getNumber(analyticsData?.performance, 'systemUptime', 'system_uptime_percent') > 0) {
     kpis.push({ label: 'System Uptime', value: `${getNumber(analyticsData?.performance, 'systemUptime', 'system_uptime_percent')}%` });

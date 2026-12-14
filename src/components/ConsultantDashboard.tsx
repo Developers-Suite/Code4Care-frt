@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { Activity, CheckCircle2, Headphones, MessageSquare, Calendar, User, X } from 'lucide-react';
@@ -41,6 +41,8 @@ export function SupportCounselorDashboard({
   onOpenConversation,
 }: SupportCounselorDashboardProps) {
   const [supportRequests, setSupportRequests] = useState<SupportRequestListItem[]>([]);
+  const [queueLoaded, setQueueLoaded] = useState(false);
+  const claimingIdsRef = useRef<Set<string>>(new Set());
   const [_isLoading, setIsLoading] = useState(false);
 
   // Raw queue feeds alerts; what is displayed only keeps rows with a live escalated conversation.
@@ -52,6 +54,8 @@ export function SupportCounselorDashboard({
 
   const { permission, requestPermission } = useQueueNotifications({
     waitingRequests: rawWaitingRequests,
+    enabled: !embedded,
+    hasLoaded: queueLoaded,
     onSelectRequest: (requestId) => {
       const match = rawWaitingRequests.find((r) => r.id === requestId);
       if (onOpenConversation) {
@@ -124,16 +128,18 @@ export function SupportCounselorDashboard({
   }, [supportRequests, session.role]);
 
   const refreshRequests = useCallback(async () => {
+    if (!session.accessToken) return;
     try {
       const response = await SupportRequestService.listSupportRequests(
         { limit: 150 },
-        session.accessToken || session.user?.id
+        session.accessToken
       );
       setSupportRequests(response.requests);
+      setQueueLoaded(true);
     } catch (error) {
       logger.error('Failed to load support requests', error);
     }
-  }, [session.accessToken, session.user?.id]);
+  }, [session.accessToken]);
 
   useEffect(() => {
         void refreshRequests();
@@ -157,19 +163,21 @@ export function SupportCounselorDashboard({
       }, [refreshRequests]);
 
 const claimAndTakeover = async (request: SupportRequestListItem) => {
+  if (!session.accessToken || claimingIdsRef.current.has(request.id)) return;
+  claimingIdsRef.current.add(request.id);
   try {
     // 1. Assign the support request to this consultant
     await SupportRequestService.assignSupportRequest(
       request.id,
       { staff_id: session.staffId, auto_start: true },
-      session.accessToken || session.user?.id
+      session.accessToken
     );
 
     // 2. Ensure the request is marked active before refreshing state
     await SupportRequestService.updateSupportRequest(
       request.id,
       { status: 'active' },
-      session.accessToken || session.user?.id
+      session.accessToken
     ).catch(() => { });
 
     // 3. Update local state optimistically — include both assigned_staff AND assigned_staff_id
@@ -194,15 +202,17 @@ const claimAndTakeover = async (request: SupportRequestListItem) => {
     const msg = error instanceof Error && error.message ? error.message : 'Failed to claim request. Please try again.';
     toast.error(msg);
     void refreshRequests();
+  } finally {
+    claimingIdsRef.current.delete(request.id);
   }
 };
 
 const openChatForRequest = async (request: SupportRequestListItem) => {
-  if (request.status === 'assigned') {
+  if (request.status === 'assigned' && session.accessToken) {
     await SupportRequestService.updateSupportRequest(
       request.id,
       { status: 'active' },
-      session.accessToken || session.user?.id
+      session.accessToken
     ).catch(() => { });
     setSupportRequests((prev) =>
       prev.map((r) => (r.id === request.id ? { ...r, status: 'active' as const } : r))
@@ -256,7 +266,7 @@ const handleConfirmResolve = async () => {
         resolution_notes: fullNotes,
         follow_up_required: resolutionOutcome === 'Follow-up Required',
       },
-      session.accessToken || session.user?.id
+      session.accessToken
     );
     const updated = supportRequests.map((r) => {
       if (r.id !== resolvingRequestId) return r;

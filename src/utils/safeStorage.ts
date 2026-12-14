@@ -6,9 +6,8 @@ export const safeStorage = {
   getItem: (key: string, defaultValue: string | null = null): string | null => {
     try {
       const value = localStorage.getItem(key);
-      return value;
-    } catch (error) {
-      console.error(`🔴 [STORAGE] Error getting item "${key}":`, error);
+      return value ?? defaultValue;
+    } catch {
       return defaultValue;
     }
   },
@@ -32,24 +31,18 @@ export const safeStorage = {
 
   removeItem: (key: string): boolean => {
     try {
-      console.log(`💾 [STORAGE] Removing item: ${key}`);
       localStorage.removeItem(key);
-      console.log(`✅ [STORAGE] Successfully removed: ${key}`);
       return true;
-    } catch (error) {
-      console.error(`🔴 [STORAGE] Error removing item "${key}":`, error);
+    } catch {
       return false;
     }
   },
 
   clear: (): boolean => {
     try {
-      console.log('💾 [STORAGE] Clearing all storage');
       localStorage.clear();
-      console.log('✅ [STORAGE] Successfully cleared all storage');
       return true;
-    } catch (error) {
-      console.error('🔴 [STORAGE] Error clearing storage:', error);
+    } catch {
       return false;
     }
   },
@@ -59,10 +52,8 @@ export const safeStorage = {
       const testKey = '__storage_test__';
       localStorage.setItem(testKey, 'test');
       localStorage.removeItem(testKey);
-      console.log('✅ [STORAGE] localStorage is available');
       return true;
-    } catch (error) {
-      console.error('🔴 [STORAGE] localStorage is not available:', error);
+    } catch {
       return false;
     }
   },

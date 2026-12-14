@@ -278,8 +278,8 @@ export function SettingsPage({ session, onLogout }: SettingsPageProps) {
         );
       }
       toast.success(`Work status set to: ${STATUS_LABELS[status]}`);
-    } catch {
-      toast.success(`Work status set locally to: ${STATUS_LABELS[status]}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not sync work status with server.');
     }
   };
 

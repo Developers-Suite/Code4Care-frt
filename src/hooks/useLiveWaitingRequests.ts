@@ -21,6 +21,11 @@ function useLiveTakeoverTargets(accessToken?: string): LiveTakeoverTargets {
   });
 
   useEffect(() => {
+    if (!accessToken) {
+      setTargets({ convIds: new Set(), sessions: new Set() });
+      return;
+    }
+
     let isMounted = true;
 
     const load = async () => {

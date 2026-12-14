@@ -7,11 +7,15 @@ import { SupportRequestListItem } from '@/services/supportRequestService';
 interface UseQueueNotificationsOptions {
   waitingRequests: SupportRequestListItem[];
   onSelectRequest?: (requestId: string) => void;
+  enabled?: boolean;
+  hasLoaded?: boolean;
 }
 
 export function useQueueNotifications({
   waitingRequests,
   onSelectRequest,
+  enabled = true,
+  hasLoaded = true,
 }: UseQueueNotificationsOptions) {
   const seenIdsRef = useRef<Set<string>>(new Set());
   const isInitializedRef = useRef(false);
@@ -48,12 +52,12 @@ export function useQueueNotifications({
   }, []);
 
   useEffect(() => {
-    if (!waitingRequests) return;
+    if (!enabled || !hasLoaded || !waitingRequests) return;
 
     // Filter current waiting tickets
     const currentWaiting = waitingRequests.filter((r) => r.status === 'waiting');
 
-    // On initial load, register existing tickets without sounding the alarm
+    // On initial completed load, register existing tickets without sounding the alarm
     if (!isInitializedRef.current) {
       currentWaiting.forEach((r) => seenIdsRef.current.add(r.id));
       isInitializedRef.current = true;
@@ -86,7 +90,7 @@ export function useQueueNotifications({
         // 3. In-app announcement is the header bell only; no toast popup.
       });
     }
-  }, [waitingRequests, onSelectRequest]);
+  }, [waitingRequests, onSelectRequest, enabled, hasLoaded]);
 
   return {
     soundMuted,

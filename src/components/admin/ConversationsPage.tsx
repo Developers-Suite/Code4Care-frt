@@ -500,11 +500,14 @@ export function ConversationsPage({ session, targetConversationTarget, onClearTa
   const [analytics, setAnalytics] = useState<any>(null);
   const [convs, setConvs] = useState<AdminConversationListItem[]>([]);
   const [total, setTotal] = useState(0);
+  const [unfilteredTotal, setUnfilteredTotal] = useState(0);
+  const [takeoverNeededTotal, setTakeoverNeededTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [filterTab, setFilterTab] = useState<'all' | 'takeover' | 'crisis' | 'normal'>('all');
   const [loading, setLoading] = useState(true);
   const [convLoading, setConvLoading] = useState(true);
   const [selectedConv, setSelectedConv] = useState<AdminConversationListItem | null>(null);
+  const attemptedTargetRef = useRef<string | null>(null);
 
   const pageSize = 20;
 
@@ -516,18 +519,28 @@ export function ConversationsPage({ session, targetConversationTarget, onClearTa
     const hasCrisisParam = filterTab === 'crisis' ? true : filterTab === 'normal' ? false : undefined;
 
     try {
-      const r = await StaffAccessService.listConversations(
-        {
-          page,
-          page_size: pageSize,
-          is_escalated: isEscalatedParam,
-          is_human_takeover: isHumanTakeoverParam,
-          has_crisis: hasCrisisParam,
-        },
-        session.accessToken,
-      );
-      setConvs(r.conversations ?? []);
-      setTotal(r.total ?? 0);
+      const [filteredResp, takeoverResp] = await Promise.all([
+        StaffAccessService.listConversations(
+          {
+            page,
+            page_size: pageSize,
+            is_escalated: isEscalatedParam,
+            is_human_takeover: isHumanTakeoverParam,
+            has_crisis: hasCrisisParam,
+          },
+          session.accessToken,
+        ),
+        StaffAccessService.listConversations(
+          { page: 1, page_size: 1, is_escalated: true, is_human_takeover: false },
+          session.accessToken,
+        ),
+      ]);
+      setConvs(filteredResp.conversations ?? []);
+      setTotal(filteredResp.total ?? 0);
+      if (filterTab === 'all') {
+        setUnfilteredTotal(filteredResp.total ?? 0);
+      }
+      setTakeoverNeededTotal(takeoverResp.total ?? 0);
     } catch (e) {
       logger.error('conversations polling', e);
     } finally {
@@ -570,10 +583,19 @@ export function ConversationsPage({ session, targetConversationTarget, onClearTa
 
   // Automatically open target conversation when triggered from support queue or notifications
   useEffect(() => {
-    if (!targetConversationTarget) return;
+    if (!targetConversationTarget) {
+      attemptedTargetRef.current = null;
+      return;
+    }
+
+    const targetKey = `${targetConversationTarget.convId ?? ''}|${targetConversationTarget.sessionId ?? ''}`;
+    if (attemptedTargetRef.current === targetKey) {
+      return;
+    }
 
     let isMounted = true;
     const matchAndOpen = async () => {
+      attemptedTargetRef.current = targetKey;
       const { convId, sessionId } = targetConversationTarget;
 
       // 1. If we have a real conversation id, fetch it directly
@@ -674,7 +696,7 @@ export function ConversationsPage({ session, targetConversationTarget, onClearTa
     return () => {
       isMounted = false;
     };
-  }, [targetConversationTarget, convs, session.accessToken]);
+  }, [targetConversationTarget, session.accessToken]);
 
   const handleTakeoverSuccess = (convId: string) => {
     setConvs((prev) =>
@@ -705,8 +727,9 @@ export function ConversationsPage({ session, targetConversationTarget, onClearTa
   const totalMessages = getNumber(analytics?.summary ?? {}, 'total_messages');
   const messagesInPeriod = getNumber(analytics?.summary ?? {}, 'messages_in_period');
   const convsInPeriod = getNumber(analytics?.summary ?? {}, 'conversations_in_period');
+  const totalConversationsCount = getNumber(analytics?.summary ?? {}, 'total_conversations') || unfilteredTotal || total;
   const avgMsgPerConv = convsInPeriod > 0 ? Math.round(messagesInPeriod / convsInPeriod) : 0;
-  const takeoverNeededCount = convs.filter((c) => c.is_escalated && !c.is_human_takeover).length;
+  const takeoverNeededCount = takeoverNeededTotal;
   const periodLabel =
     period === 'today' ? 'Today' :
       period === 'week' ? 'This Week' :
@@ -749,7 +772,7 @@ export function ConversationsPage({ session, targetConversationTarget, onClearTa
           {/* KPI Cards */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             {[
-              { label: 'Total Conversations', value: total.toLocaleString(), icon: MessageSquare, color: 'text-blue-600', bg: 'bg-blue-50' },
+              { label: 'Total Conversations', value: totalConversationsCount.toLocaleString(), icon: MessageSquare, color: 'text-blue-600', bg: 'bg-blue-50' },
               {
                 label: 'Takeover Needed',
                 value: takeoverNeededCount,

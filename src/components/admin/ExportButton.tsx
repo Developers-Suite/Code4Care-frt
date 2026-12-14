@@ -12,7 +12,13 @@ export interface ExportData {
 }
 
 function buildCSV(headers: string[], rows: string[][]): string {
-  const escape = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const escape = (v: string) => {
+    let s = String(v ?? '');
+    if (s && ['=', '+', '-', '@', '\t', '\r'].includes(s[0])) {
+      s = `'${s}`;
+    }
+    return `"${s.replace(/"/g, '""')}"`;
+  };
   return [headers.map(escape).join(','), ...rows.map((r) => r.map(escape).join(','))].join('\n');
 }
 
@@ -81,6 +87,8 @@ export function ExportButton({ data, onFetchAll, disabled }: ExportButtonProps) 
       const allData = await onFetchAll();
       if (format === 'csv') exportCSV(allData);
       else exportPDF(allData);
+    } catch (error) {
+      console.error('Export failed:', error);
     } finally {
       setExporting(false);
     }

@@ -88,14 +88,9 @@ export function SafetyCrisisPage({ session }: SafetyCrisisPageProps) {
   const selfHarm = getNumber(inc, 'self_harm_mentions') || getNumber(safety?.severity_distribution ?? {}, 'self_harm') || getNumber(analytics?.safety ?? {}, 'self_harm_mentions');
   const suicidal = getNumber(inc, 'suicidal_ideation_mentions') || getNumber(safety?.severity_distribution ?? {}, 'suicidal_ideation') || getNumber(analytics?.safety ?? {}, 'suicidal_ideation_mentions');
   const abuse = getNumber(inc, 'abuse_mentions') || getNumber(safety?.severity_distribution ?? {}, 'abuse') || getNumber(analytics?.safety ?? {}, 'abuse_mentions');
-  let severeDistress = getNumber(inc, 'severe_distress_mentions') || getNumber(safety?.severity_distribution ?? {}, 'severe_distress') || getNumber(analytics?.safety ?? {}, 'severe_distress_mentions', 'severeDistressMentions');
-
-  // If crisisTotal exceeds the individual breakdown sums (e.g., uncategorized events),
-  // attribute the remaining count so the chart never omits recorded crisis events
+  const severeDistress = getNumber(inc, 'severe_distress_mentions') || getNumber(safety?.severity_distribution ?? {}, 'severe_distress') || getNumber(analytics?.safety ?? {}, 'severe_distress_mentions', 'severeDistressMentions');
   const breakdownSum = selfHarm + suicidal + abuse + severeDistress;
-  if (crisisTotal > breakdownSum) {
-    severeDistress += (crisisTotal - breakdownSum);
-  }
+  const uncategorizedCrisis = Math.max(0, crisisTotal - breakdownSum);
 
   const crisisTypeData = useMemo(() => {
     const data = [
@@ -103,9 +98,10 @@ export function SafetyCrisisPage({ session }: SafetyCrisisPageProps) {
       { name: 'Suicidal Ideation', value: suicidal, key: 'suicidal_ideation' },
       { name: 'Abuse', value: abuse, key: 'abuse' },
       { name: 'Severe Distress', value: severeDistress, key: 'severe_distress' },
+      ...(uncategorizedCrisis > 0 ? [{ name: 'Other Crisis', value: uncategorizedCrisis, key: 'other' }] : []),
     ].filter((x) => x.value > 0);
     return data;
-  }, [selfHarm, suicidal, abuse, severeDistress]);
+  }, [selfHarm, suicidal, abuse, severeDistress, uncategorizedCrisis]);
 
   const eventChartData = useMemo(() => {
     const bars = [
@@ -149,7 +145,7 @@ export function SafetyCrisisPage({ session }: SafetyCrisisPageProps) {
                     ['Suicidal Ideation', String(suicidal)],
                     ['Abuse', String(abuse)],
                     ['Severe Distress', String(severeDistress)],
-                    ...crisisTypeData.map((d) => [`Crisis Type: ${d.name}`, String(d.value)]),
+                    ...(uncategorizedCrisis > 0 ? [['Other Crisis', String(uncategorizedCrisis)]] : []),
                   ],
                 }}
               />

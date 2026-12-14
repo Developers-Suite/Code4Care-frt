@@ -32,7 +32,7 @@
     "voiceListening": "Listening...",
     "statusGuest": "Anonymous chat",
     "statusLoggedIn": "Logged in as",
-    "initialMessage": "Hey bestie! I'm here for all your sexual and reproductive health questions, no judgment, no awkward vibes. This chat is private and confidential, so what's on your mind?",
+    "initialMessage": "Hey! I'm here for whatever's on your mind about sex, protection, relationships, or your body. Everything here stays private and judgment free, what's up?",
     "consultantMessage": "Hi! I'm a Lydia Contact Center consultant. I'm here to provide personalized support and guidance on sexual and reproductive health matters. Your conversation is completely private and confidential. How can I help you today?",
     "requestLiveCounselor": "Talk to a live counselor",
     "requestLiveAgent": "I would like to speak with a live counselor please.",
@@ -51,7 +51,12 @@
     "logoutTitle": "End Session",
     "logoutDesc": "This will reset all your settings and clear your data from this device.",
     "logoutConfirm": "End Session",
-    "logoutSuccess": "Session ended successfully"
+    "logoutSuccess": "Session ended successfully",
+    "reportTitle": "Report Message",
+    "reportPrompt": "Please describe why you are reporting this message:",
+    "reportPlaceholder": "Enter your reason here...",
+    "reportSuccess": "Thank you for your report. We will review it.",
+    "reportError": "Failed to submit report. Please try again."
   },
   "settings": {
     "title": "Settings",
@@ -153,16 +158,7 @@
   },
   "stories": {
     "title": "Story Mode",
-    "subtitle": "Learn through interactive scenarios",
-    "list": [
-      {
-        "title": "The Party",
-        "scenario": "Sarah's friend invites her to a party where there will be alcohol. What should Sarah do?",
-        "choices": ["Option A", "Option B", "Option C", "Talk to a trusted adult"],
-        "correct": 3,
-        "feedback": ["Hint...", "Hint...", "Hint...", "Correct! Always consult a trusted adult."]
-      }
-    ]
+    "subtitle": "Learn through interactive scenarios"
   },
   "support": {
     "title": "Support & Clinics",
@@ -316,7 +312,7 @@
       },
       {
         "id": 5,
-        "name": "DKT Partner Service Points",
+        "name": "Lydia Partner Clinics & Pharmacies",
         "type": "Clinic",
         "services": ["Contraceptive access", "Emergency contraception", "Product counseling", "Referral support"],
         "centers": [

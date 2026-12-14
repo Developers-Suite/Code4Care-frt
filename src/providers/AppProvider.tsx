@@ -30,6 +30,17 @@ interface AppContextType extends AppState {
   resetAll: () => void;
 }
 
+const createClientSessionId = (): string => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.floor(Math.random() * 16);
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+};
+
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -52,7 +63,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return true;
     }
   });
-  const [sessionId, setSessionId] = useState<string>(() => safeStorage.getItem('lydiacontactcenter_session_id') || crypto.randomUUID());
+  const [sessionId, setSessionId] = useState<string>(() => safeStorage.getItem('lydiacontactcenter_session_id') || createClientSessionId());
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean>(() => safeStorage.getItem('lydiacontactcenter_onboarding_complete') === 'true');
   const [consultantMode, setConsultantMode] = useState<boolean>(false);
 
@@ -74,6 +85,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // are always stored under the same session_id.
   // Only touches sessionId — no other state is read or modified.
   useEffect(() => {
+    const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
+    if (pathname.startsWith('/dashboard') || pathname.startsWith('/admin')) return;
+
     const base = import.meta.env.VITE_API_BASE_URL?.trim();
     if (!base) return;
 
@@ -140,6 +154,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const resetAll = () => {
     logger.info('Resetting all app state...');
+    const previousSessionId = sessionId;
     safeStorage.removeItem('lydiacontactcenter_nickname');
     safeStorage.removeItem('lydiacontactcenter_botname');
     safeStorage.removeItem('lydiacontactcenter_language');
@@ -152,6 +167,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     safeStorage.removeItem('lydiacontactcenter_panic_triggered');
     safeStorage.removeItem('lydiacontactcenter_onboarding_complete');
     safeStorage.removeItem('lydiacontactcenter_session_id');
+    if (previousSessionId) {
+      safeStorage.removeItem(`lydiacontactcenter_chat_${previousSessionId}`);
+    }
     
     setNickname(undefined);
     setBotName('Lydia Contact Center');
@@ -160,7 +178,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setRegion('greater-accra');
     setSessionDuration('24h');
     setAnalyticsOptIn(true);
-    setSessionId(crypto.randomUUID());
+    setSessionId(createClientSessionId());
     setHasSeenOnboarding(false);
     setConsultantMode(false);
   };

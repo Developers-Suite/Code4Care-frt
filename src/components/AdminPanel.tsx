@@ -32,6 +32,7 @@ interface AdminPanelProps {
     const defaultSection: AdminSection = getDefaultSectionForRole(session.role);
     const [currentSection, setCurrentSection] = useState<AdminSection>(defaultSection);
     const [waitingRequests, setWaitingRequests] = useState<SupportRequestListItem[]>([]);
+  const [queueLoaded, setQueueLoaded] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
@@ -54,6 +55,7 @@ interface AdminPanelProps {
           );
           if (isMounted && response?.requests) {
             setWaitingRequests(response.requests);
+            setQueueLoaded(true);
           }
         } catch (err) {
           logger.error('Error polling waiting support requests', err);
@@ -80,6 +82,7 @@ interface AdminPanelProps {
 
     const { permission, requestPermission } = useQueueNotifications({
       waitingRequests,
+      hasLoaded: queueLoaded,
       onSelectRequest: (requestId) => {
         const match = waitingRequests.find((r) => r.id === requestId);
         handleOpenConversation({ sessionId: match?.session_id, convId: match?.conversation_id });

@@ -255,7 +255,7 @@ export function UsersSessionsPage({ session }: UsersSessionsPageProps) {
                         <span className="text-gray-500">{item.value.toLocaleString()} ({pct.toFixed(0)}%)</span>
                       </div>
                       <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: REGION_COLORS[i] }} />
+                        <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: REGION_COLORS[i % REGION_COLORS.length] }} />
                       </div>
                     </div>
                   );

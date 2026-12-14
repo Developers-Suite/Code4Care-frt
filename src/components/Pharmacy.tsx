@@ -45,8 +45,8 @@ const REGIONS = [
 ];
 
 const CONTACT_DETAILS = {
-  location: "Dzorwulu, Accra",
-  email: "info@dktghana.org",
+  location: "Dr Amilcar Cabral Close, Airport, Accra",
+  email: "info@dktawa.org",
 };
 
 /* -------------------- TYPES -------------------- */
@@ -383,6 +383,7 @@ export function Pharmacy() {
             <a
               href={externalUrl}
               target="_blank"
+              rel="noopener noreferrer"
               className="p-4 bg-[#BE322D] text-white text-center font-semibold"
             >
               Open in Google Maps

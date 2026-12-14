@@ -20,8 +20,24 @@
       "destination": "https://api.lydiacallcenter.org/admin/$1"
     },
     {
+      "source": "/support-requests",
+      "destination": "https://api.lydiacallcenter.org/support-requests"
+    },
+    {
       "source": "/support-requests/(.*)",
       "destination": "https://api.lydiacallcenter.org/support-requests/$1"
+    },
+    {
+      "source": "/users",
+      "destination": "https://api.lydiacallcenter.org/users"
+    },
+    {
+      "source": "/users/(.*)",
+      "destination": "https://api.lydiacallcenter.org/users/$1"
+    },
+    {
+      "source": "/analytics/(.*)",
+      "destination": "https://api.lydiacallcenter.org/analytics/$1"
     },
     {
       "source": "/api/admin/(.*)",

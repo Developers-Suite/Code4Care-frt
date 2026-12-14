@@ -22,5 +22,6 @@
     }
   },
   "include": ["src"],
+  "exclude": ["src/services/BACKEND_INTEGRATION_GUIDE.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

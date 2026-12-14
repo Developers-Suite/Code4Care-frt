@@ -64,7 +64,7 @@ export function AdminSidebar({
   waitingCount = 0,
   safetyCount = 0,
 }: AdminSidebarProps) {
-  const userRole = role || 'admin';
+  const userRole = role || 'consultant';
   const visibleItems = navigationItems.filter(
     (item) =>
       canAccessSection(userRole, item.id) &&

@@ -19,7 +19,7 @@ export interface StaffAccount {
   joinDate: string;
   trained: boolean;
   currentLoad: number;
-  password: string;
+  password?: string;
 }
 
 export interface SupportRequest {
@@ -345,6 +345,15 @@ function normalizeRole(role: string): StaffRole {
     return 'offline';
   }
 
+  class AdminHttpError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.name = 'AdminHttpError';
+      this.status = status;
+    }
+  }
+
   const defaultStaffAccounts: StaffAccount[] = [
     {
       id: 'staff-admin-1',
@@ -357,7 +366,6 @@ function normalizeRole(role: string): StaffRole {
       joinDate: '2025-01-01',
       trained: true,
       currentLoad: 0,
-      password: '',
     },
     {
       id: 'staff-consultant-1',
@@ -370,7 +378,6 @@ function normalizeRole(role: string): StaffRole {
       joinDate: '2025-01-15',
       trained: true,
       currentLoad: 0,
-      password: '',
     },
     {
       id: 'staff-supervisor-1',
@@ -383,14 +390,7 @@ function normalizeRole(role: string): StaffRole {
       joinDate: '2024-12-01',
       trained: true,
       currentLoad: 0,
-      password: '',
     },
-  ];
-
-  const defaultSupportRequests: SupportRequest[] = [
-    { id: 'req-1', userId: '1', userNickname: 'SilentThinker', userAge: '16-18', requestedAt: '2 mins ago', status: 'active', assignedStaffId: 'staff-consultant-1', assignedStaffName: 'Sarah Johnson', duration: 2 },
-    { id: 'req-2', userId: '2', userNickname: 'BraveHeart', userAge: '19-24', requestedAt: '15 mins ago', status: 'assigned', assignedStaffId: 'staff-supervisor-1', assignedStaffName: 'David Mensah' },
-    { id: 'req-3', userId: '6', userNickname: 'HopeSeeker', userAge: '15-18', requestedAt: '5 mins ago', status: 'waiting', duration: 5 },
   ];
 
   function parseJson<T>(raw: string | null, defaultValue: T): T {
@@ -570,14 +570,7 @@ function normalizeRole(role: string): StaffRole {
 
   export class StaffAccessService {
     static getSupportRequests(): SupportRequest[] {
-      const stored = parseJson<SupportRequest[]>(safeStorage.getItem(SUPPORT_REQUESTS_KEY), []);
-
-      if (stored.length === 0) {
-        safeStorage.setItem(SUPPORT_REQUESTS_KEY, JSON.stringify(defaultSupportRequests));
-        return defaultSupportRequests;
-      }
-
-      return stored;
+      return parseJson<SupportRequest[]>(safeStorage.getItem(SUPPORT_REQUESTS_KEY), []);
     }
 
     static saveSupportRequests(requests: SupportRequest[]) {
@@ -711,7 +704,7 @@ function normalizeRole(role: string): StaffRole {
           username: payload.name.trim(),
           email: payload.email.trim(),
           role: payload.role,
-          is_active: payload.isActive ?? true,
+          ...(payload.isActive !== undefined ? { is_active: payload.isActive } : {}),
         } satisfies AdminUpdateStaffRequest),
       }, accessToken);
 
@@ -1110,35 +1103,6 @@ function normalizeRole(role: string): StaffRole {
       return readTextOrJsonString(response);
     }
 
-    static verifyCredentials(email: string, password: string): StaffSession | null {
-      const normalizedEmail = email.trim().toLowerCase();
-      const account = this.getStaffAccounts().find((member) => {
-        return member.email.toLowerCase() === normalizedEmail && member.password === password;
-      });
-
-      if (!account) {
-        return null;
-      }
-
-      if (account.status !== 'active') {
-        return null;
-      }
-
-      if (!canAccessDashboard(account.role)) {
-        return null;
-      }
-
-      const session: StaffSession = {
-        staffId: account.id,
-        name: account.name,
-        role: account.role,
-        email: account.email,
-        loginAt: new Date().toISOString(),
-      };
-
-      return session;
-    }
-
     static async login(email: string, password: string): Promise<StaffSession> {
       const normalizedEmail = email.trim();
       const normalizedPassword = password;
@@ -1422,7 +1386,7 @@ function normalizeRole(role: string): StaffRole {
       }, token);
 
       if (!response.ok) {
-        throw new Error(await readApiError(response));
+        throw new AdminHttpError(await readApiError(response), response.status);
       }
 
       return readJsonResponse<AdminLoginUser>(response);
@@ -1457,7 +1421,14 @@ function normalizeRole(role: string): StaffRole {
 
         this.setSession(refreshedSession);
         return refreshedSession;
-      } catch {
+      } catch (err) {
+        if (err instanceof AdminHttpError && err.status !== 401 && err.status !== 403) {
+          return session;
+        }
+        if (!(err instanceof AdminHttpError)) {
+          // Transient network error calling /admin/me
+          return session;
+        }
         try {
           const accessToken = await AuthService.getValidAccessToken();
           const user = await this.getCurrentUser(accessToken);
@@ -1481,10 +1452,17 @@ function normalizeRole(role: string): StaffRole {
 
           this.setSession(refreshedSession);
           return refreshedSession;
-        } catch {
-          this.clearSession();
-          AuthService.clearTokens();
-          return null;
+        } catch (refreshErr) {
+          if (refreshErr instanceof AdminHttpError && refreshErr.status !== 401 && refreshErr.status !== 403) {
+            return session;
+          }
+          // Only clear session if tokens were invalidated (e.g., AuthService cleared them on 401/403 or missing refresh token)
+          if (!AuthService.getRefreshToken() || (refreshErr instanceof AdminHttpError && (refreshErr.status === 401 || refreshErr.status === 403))) {
+            this.clearSession();
+            AuthService.clearTokens();
+            return null;
+          }
+          return session;
         }
       }
     }

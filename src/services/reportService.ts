@@ -82,8 +82,7 @@ export class ReportService {
       return await readJsonResponse<ReportResponse>(response);
     } catch (error) {
       logger.error('Failed to submit report', error);
-      // Don't throw - report errors shouldn't break user experience
-      return { status: 'received' };
+      throw error;
     }
   }
 }
