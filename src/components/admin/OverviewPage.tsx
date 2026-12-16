@@ -126,7 +126,7 @@ export function OverviewPage({ session }: OverviewPageProps) {
   const activeInPeriod = getNumber(analytics?.summary ?? {}, 'users_in_period');
   const totalMessages = stats?.total_messages ?? getNumber(analytics?.summary ?? {}, 'total_messages');
   const messagesInPeriod = getNumber(analytics?.summary ?? {}, 'messages_in_period');
-  const avgResponseMs = stats?.avg_response_time_ms ?? getNumber(analytics?.performance ?? {}, 'avgResponseTime');
+  const avgResponseMs = getNumber(analytics?.performance ?? {}, 'avgResponseTime');
   const satisfaction = getNumber(analytics?.summary ?? {}, 'average_satisfaction');
   const crisisTotal = getNumber(analytics?.safety ?? {}, 'crisis_interventions');
   const panicTotal = getNumber(analytics?.safety ?? {}, 'panic_exits_total');

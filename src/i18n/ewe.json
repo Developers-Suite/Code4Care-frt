@@ -32,8 +32,8 @@
     "voiceListening": "Mele ɖoɖom...",
     "statusGuest": "Èle nuƒoƒo me ɣaɣlalãtɔe",
     "statusLoggedIn": "Ège ɖe eme abe",
-    "initialMessage": "Alo! Meli afii be makpe ɖe ŋuwò le nyabiase ɖesiaɖe si ku ɖe nɔnɔme kple vidzidzi ƒe lãmesɛ ŋuti. Nu sia nu si míaƒo nu tso eŋu nye ɣaɣla. Nuka nèdi be yeanya?",
-    "consultantMessage": "Alo! Menye Lydia Contact Center aɖaŋuɖola. Meli afii be mana kpekpeɖeŋu kple mɔfiame tɔxɛ le nɔnɔme kple vidzidzi ƒe lãmesɛ ŋuti. Wò nuƒoƒo nye ɣaɣla bliboa. Aleke mate ŋu akpe ɖe ŋuwò egbe?",
+    "initialMessage": "Wòezɔ! Mele afisia na wò, mele to ɖom wò eye nyematsɔ fɔ abui gbeɖe o. Nu sia nu si ku ɖe gbɔdɔdɔ, dedienɔnɔ, lɔlɔ̃, alo wò lãmesẽ ŋu nye ɣaɣla bliboa. Aleke nèle?",
+    "consultantMessage": "Wòezɔ! Menye Lydia Contact Center aɖaŋuɖolawo dometɔ ɖeka. Mele afisia le to ɖom wò eye wò nuƒoƒo nye ɣaɣla kuraa. Nukae le dzɔdzɔm?",
     "quickReplies": {
        "contraception": "Gblɔ contraception ŋuti nam",
        "sti": "STI nye nuka?",

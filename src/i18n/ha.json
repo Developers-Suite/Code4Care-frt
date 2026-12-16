@@ -32,8 +32,8 @@
 		"voiceListening": "Ana sauraro...",
 		"statusGuest": "Tattaunawa ba tare da suna ba",
 		"statusLoggedIn": "An shiga da suna",
-		"initialMessage": "Sannu! Ina nan don taimaka maka da duk wani tambaya game da lafiyar jima'i da haihuwa. Duk abin da muka tattauna yana sirri ne. Me kake so ka sani?",
-		"consultantMessage": "Sannu! Ni mai ba da shawara ne na Lydia Contact Center. Ina nan don bayar da tallafi da shiriya kan lafiyar jima'i da haihuwa. Tattaunawarmu cikakkiyar sirri ce. Ta yaya zan taimake ka yau?",
+		"initialMessage": "Sannu da zuwa! Ina nan tare da kai don in saurare ka kuma na rantse ba zan taɓa zarge ka ba. Duk abin da muka tattauna game da lafiya, kariya, ko soyayya yana sirri tsakaninmu. Yaya kake?",
+		"consultantMessage": "Sannu! Ni ɗaya ce daga cikin masu ba da shawara na Lydia Contact Center. Ina nan ina sauraro kuma hirarmu tana sirri gaba ɗaya. Me ke faruwa?",
 		"quickReplies": {
 			"contraception": "Ka gaya mani game da hanyoyin kariya",
 			"sti": "Menene STI?",

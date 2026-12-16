@@ -32,8 +32,8 @@
     "voiceListening": "Meretie...",
     "statusGuest": "Woreka nkɔmmɔ a wonnim wo",
     "statusLoggedIn": "Wokɔ mu sɛ",
-    "initialMessage": "Akwaaba! Mewɔ ha sɛ meboa wo wɔ nsɛm a ɛfa nna ne awo ho akwahosan ho. Biribiara a yɛbɛka no yɛ kokoam. Dɛn na wopɛ sɛ wuhu?",
-    "consultantMessage": "Akwaaba! Meyɛ Lydia Contact Center ɔfotufoɔ. Mewɔ ha sɛ mema wo mmoa ne akwankyerɛ wɔ nna ne awo ho akwahosan ho. Wo nkɔmmɔbɔ yɛ kokoam koraa. Mɛtumi aboa wo dɛn?",
+    "initialMessage": "Akwaaba! Mewɔ ha ma wo okay, meretie wo na meremmu wo atɛn da. Biribiara a ɛfa nna, ahobammbɔ, ɔdɔ, anaa wo nipadua ho no yɛ kokoam koraa. Ka kyerɛ me, ɛte sɛn?",
+    "consultantMessage": "Akwaaba! Meyɛ Lydia Contact Center counselor no mu baako. Mewɔ ha retie wo na wo nkɔmmɔbɔ yɛ kokoam koraa. Dɛn na ɛrekɔ so?",
     "quickReplies": {
        "contraception": "Ka contraception ho asɛm kyerɛ me",
        "sti": "STI yɛ dɛn?",

@@ -52,6 +52,7 @@ const CHATBOT_AVATAR_SRC = "/logo/3.png";
 const cleanDashes = (str: string): string => {
   if (!str) return '';
   return str
+    .replace(/(?<=\w)[\u2010\u2011](?=\w)/g, ' ')
     .replace(/\s*[\u2010\u2011\u2012\u2013\u2014\u2015\u2212\uFE58\uFE63\uFF0D]\s*/g, ', ')
     .replace(/--/g, ', ')
     .replace(/(?<=\S)\s+-\s+(?=\S)/g, ', ')
@@ -451,7 +452,7 @@ export function ChatInterface({
       setIsLiveCounselorRequested(true);
       setTakeoverStatus((current) => current === "live" ? current : "queued");
       addBotPausedResponse(
-        "The AI assistant is paused right now. Tap the headset button to reach a live counselor, or call 1221 if this is an emergency."
+        "Automated replies are paused right now, okay? Tap the headset button to connect with one of our counselors, or call 1221 toll free or 0501661660 if you need someone straight away."
       );
       return;
     }
@@ -608,7 +609,7 @@ export function ChatInterface({
       if (error instanceof BotKilledError) {
         logger.warn('Bot API call blocked by the kill switch');
         addBotPausedResponse(
-          "The AI assistant was just paused by the care team. Tap the headset button to reach a live counselor."
+          "Hey, automated replies were just paused by our team so a real person can step in. Tap the headset button to chat with a live counselor."
         );
       } else {
         logger.error('Chat API failed:', error);
