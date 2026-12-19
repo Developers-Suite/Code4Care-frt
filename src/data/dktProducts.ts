@@ -94,7 +94,7 @@ export const dktProducts: DKTProduct[] = [
     name: "Lydia Postpil",
     category: "emergencyPills",
     gender: "female",
-    description: "Single-tablet levonorgestrel emergency contraceptive pill used up to 72 hours after unprotected sex. Does not protect against STIs.",
+    description: "Levonorgestrel emergency contraceptive pill available in Ghana as either one 1.5 mg tablet or two 0.75 mg tablets (same 1.5 mg total), taken as soon as possible within 72 hours (3 days) of unprotected sex. Does not protect against STIs.",
     uses: ["Emergency pregnancy prevention within 72 hours", "Unprotected intercourse backup", "Contraceptive failure backup"],
     whereToGet: ["Lydia Partner Pharmacies", "Lydia Partner Clinics", "Pharmacies nationwide"],
     priceRange: "GH₵ 10-20",

@@ -918,9 +918,10 @@ function normalizeRole(role: string): StaffRole {
       return readJsonResponse<AdminStaffRecord>(response);
     }
 
-    static async adminDeleteStaff(staffId: string, accessToken?: string): Promise<void> {
+    static async adminDeleteStaff(staffId: string, accessToken?: string, permanent = false): Promise<void> {
       const token = requireAdminAccessToken(accessToken);
-      const response = await adminFetch(buildAdminUrl(`/admin/staff/${encodePathSegment(staffId)}`), {
+      const path = `/admin/staff/${encodePathSegment(staffId)}${permanent ? '?permanent=true' : ''}`;
+      const response = await adminFetch(buildAdminUrl(path), {
         method: 'DELETE',
         headers: buildAdminHeaders(token),
       }, token);

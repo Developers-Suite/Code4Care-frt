@@ -13,7 +13,7 @@ import {
   AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  UserPlus, Pencil, Trash2, ShieldCheck, RefreshCw, Eye, EyeOff, KeyRound, Copy,
+  UserPlus, UserX, UserCheck, Pencil, Trash2, ShieldCheck, RefreshCw, Eye, EyeOff, KeyRound, Copy,
 } from 'lucide-react';
 import {
   StaffAccessService,
@@ -71,11 +71,13 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
 
   const [addOpen, setAddOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<AdminStaffRecord | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<AdminStaffRecord | null>(null);
+  const [toggleActiveTarget, setToggleActiveTarget] = useState<AdminStaffRecord | null>(null);
+  const [hardDeleteTarget, setHardDeleteTarget] = useState<AdminStaffRecord | null>(null);
   const [resetTarget, setResetTarget] = useState<AdminStaffRecord | null>(null);
   const [fallbackCredentials, setFallbackCredentials] = useState<FallbackCredentials | null>(null);
 
   const [form, setForm] = useState<FormState>(BLANK);
+  const [showCreatePassword, setShowCreatePassword] = useState(false);
   const [showEditPassword, setShowEditPassword] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -96,7 +98,12 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
 
   useEffect(() => { load(); }, [load]);
 
-  const openAdd = () => { setForm(BLANK); setFormError(null); setAddOpen(true); };
+  const openAdd = () => {
+    setForm(BLANK);
+    setShowCreatePassword(false);
+    setFormError(null);
+    setAddOpen(true);
+  };
   const openEdit = (s: AdminStaffRecord) => {
     setForm({
       username: s.username,
@@ -147,15 +154,19 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
       setStaff((prev) => [created, ...prev]);
       setAddOpen(false);
 
-      if (created.email_sent) {
-        toast.success(`Account created — login credentials emailed to ${created.email}.`);
-      } else if (created.temporary_password) {
-        toast.warning('Account created, but email delivery failed. Copy the temporary password now.');
+      if (created.temporary_password) {
+        if (created.email_sent) {
+          toast.success(`Account created and credentials emailed to ${created.email}. You can also copy the temporary password below.`);
+        } else {
+          toast.warning('Account created, but email delivery failed. Copy the temporary password now.');
+        }
         setFallbackCredentials({
-          title: 'Temporary Password (Email Unavailable)',
+          title: created.email_sent ? 'Temporary Password (Backup Copy)' : 'Temporary Password (Email Unavailable)',
           email: created.email,
           password: created.temporary_password,
         });
+      } else if (created.email_sent) {
+        toast.success(`Account created — login credentials emailed to ${created.email}.`);
       } else {
         toast.success(`Account created for ${created.email}.`);
       }
@@ -199,17 +210,45 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
     }
   };
 
-  const handleDelete = async () => {
-    if (!deleteTarget) return;
+  const handleToggleActive = async () => {
+    if (!toggleActiveTarget) return;
+    const target = toggleActiveTarget;
     setSaving(true);
     try {
-      await StaffAccessService.adminDeleteStaff(deleteTarget.id, session.accessToken);
-      setStaff((prev) => prev.filter((s) => s.id !== deleteTarget.id));
-      toast.success(`Deactivated ${deleteTarget.username}.`);
-      setDeleteTarget(null);
+      if (target.is_active) {
+        await StaffAccessService.adminDeleteStaff(target.id, session.accessToken, false);
+        setStaff((prev) => prev.map((s) => (s.id === target.id ? { ...s, is_active: false } : s)));
+        toast.success(`Deactivated ${target.username}. You can reactivate this account anytime.`);
+      } else {
+        const updated = await StaffAccessService.adminUpdateStaff(
+          target.id,
+          { is_active: true },
+          session.accessToken,
+        );
+        setStaff((prev) => prev.map((s) => (s.id === target.id ? updated : s)));
+        toast.success(`Reactivated ${target.username}.`);
+      }
+      setToggleActiveTarget(null);
     } catch (e: any) {
-      setError(e?.message ?? 'Failed to delete account');
-      setDeleteTarget(null);
+      toast.error(e?.message ?? `Failed to ${target.is_active ? 'deactivate' : 'reactivate'} account`);
+      setToggleActiveTarget(null);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleHardDelete = async () => {
+    if (!hardDeleteTarget) return;
+    const target = hardDeleteTarget;
+    setSaving(true);
+    try {
+      await StaffAccessService.adminDeleteStaff(target.id, session.accessToken, true);
+      setStaff((prev) => prev.filter((s) => s.id !== target.id));
+      toast.success(`Permanently deleted ${target.username}. Audit trail preserved.`);
+      setHardDeleteTarget(null);
+    } catch (e: any) {
+      toast.error(e?.message ?? 'Failed to permanently delete account');
+      setHardDeleteTarget(null);
     } finally {
       setSaving(false);
     }
@@ -227,15 +266,19 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
       );
       const targetEmail = resetTarget.email;
       setResetTarget(null);
-      if (res.notification_sent) {
-        toast.success(`New random password generated and emailed to ${targetEmail}.`);
-      } else if (res.temporary_password) {
-        toast.warning('Password reset, but email delivery failed. Copy the temporary password now.');
+      if (res.temporary_password) {
+        if (res.notification_sent) {
+          toast.success(`New random password generated and emailed to ${targetEmail}. You can also copy the temporary password below.`);
+        } else {
+          toast.warning('Password reset, but email delivery failed. Copy the temporary password now.');
+        }
         setFallbackCredentials({
-          title: 'Reset Temporary Password (Email Unavailable)',
+          title: res.notification_sent ? 'Reset Temporary Password (Backup Copy)' : 'Reset Temporary Password (Email Unavailable)',
           email: targetEmail,
           password: res.temporary_password,
         });
+      } else if (res.notification_sent) {
+        toast.success(`New random password generated and emailed to ${targetEmail}.`);
       }
     } catch (e: any) {
       toast.error(e?.message ?? 'Failed to reset password');
@@ -361,15 +404,37 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
                         >
                           <KeyRound className={`w-3.5 h-3.5 ${isSelf(s) ? 'text-gray-300' : 'text-amber-600'}`} />
                         </Button>
+                        {s.is_active ? (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7"
+                            title="Deactivate account"
+                            disabled={isSelf(s)}
+                            onClick={() => !isSelf(s) && setToggleActiveTarget(s)}
+                          >
+                            <UserX className={`w-3.5 h-3.5 ${isSelf(s) ? 'text-gray-300' : 'text-amber-600'}`} />
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7"
+                            title="Reactivate account"
+                            onClick={() => setToggleActiveTarget(s)}
+                          >
+                            <UserCheck className="w-3.5 h-3.5 text-green-600" />
+                          </Button>
+                        )}
                         <Button
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
-                          title="Deactivate account"
+                          title="Permanently delete account"
                           disabled={isSelf(s)}
-                          onClick={() => !isSelf(s) && setDeleteTarget(s)}
+                          onClick={() => !isSelf(s) && setHardDeleteTarget(s)}
                         >
-                          <Trash2 className={`w-3.5 h-3.5 ${isSelf(s) ? 'text-gray-300' : 'text-red-400'}`} />
+                          <Trash2 className={`w-3.5 h-3.5 ${isSelf(s) ? 'text-gray-300' : 'text-red-500'}`} />
                         </Button>
                       </div>
                     </td>
@@ -392,7 +457,14 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
           <DialogHeader>
             <DialogTitle>Add Admin Account</DialogTitle>
           </DialogHeader>
-          <StaffForm form={form} setForm={setForm} isCreate formError={formError} />
+          <StaffForm
+            form={form}
+            setForm={setForm}
+            isCreate
+            formError={formError}
+            showPassword={showCreatePassword}
+            onTogglePassword={() => setShowCreatePassword((v) => !v)}
+          />
           <DialogFooter>
             <Button variant="outline" onClick={() => setAddOpen(false)} disabled={saving}>Cancel</Button>
             <Button onClick={handleSaveAdd} disabled={saving} className="bg-[#BE322D] hover:bg-[#a02a25] text-white">
@@ -419,13 +491,14 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
                 value={form.password}
                 onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
                 placeholder="••••••••"
-                className="w-full border border-gray-200 rounded-md px-3 py-2 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-[#BE322D]/30"
+                className="w-full border border-gray-200 rounded-md px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#BE322D]/30"
               />
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setShowEditPassword((v) => !v)}
                 aria-label={showEditPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                className="absolute right-2 top-1/2 -translate-y-1/2 z-10 p-1 text-gray-400 hover:text-gray-600 focus:outline-none cursor-pointer"
                 tabIndex={-1}
               >
                 {showEditPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -485,19 +558,61 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirm */}
-      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o) setDeleteTarget(null); }}>
+      {/* Deactivate / Reactivate Confirm */}
+      <AlertDialog open={!!toggleActiveTarget} onOpenChange={(o) => { if (!saving && !o) setToggleActiveTarget(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Deactivate account?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {toggleActiveTarget?.is_active ? 'Deactivate account?' : 'Reactivate account?'}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This will deactivate <strong>{deleteTarget?.username}</strong> ({deleteTarget?.email}). They will no longer be able to sign in.
+              {toggleActiveTarget?.is_active ? (
+                <>
+                  This will deactivate <strong>{toggleActiveTarget?.username}</strong> ({toggleActiveTarget?.email}). They will no longer be able to sign in, and you can reactivate the account anytime.
+                </>
+              ) : (
+                <>
+                  This will reactivate <strong>{toggleActiveTarget?.username}</strong> ({toggleActiveTarget?.email}) so they can sign in again with their existing credentials.
+                </>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700 focus:ring-red-600">
-              Deactivate
+            <AlertDialogCancel disabled={saving}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleToggleActive}
+              disabled={saving}
+              className={
+                toggleActiveTarget?.is_active
+                  ? 'bg-amber-600 hover:bg-amber-700 focus:ring-amber-600'
+                  : 'bg-green-600 hover:bg-green-700 focus:ring-green-600'
+              }
+            >
+              {saving
+                ? (toggleActiveTarget?.is_active ? 'Deactivating…' : 'Reactivating…')
+                : (toggleActiveTarget?.is_active ? 'Deactivate' : 'Reactivate')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Hard Delete Confirm */}
+      <AlertDialog open={!!hardDeleteTarget} onOpenChange={(o) => { if (!saving && !o) setHardDeleteTarget(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Permanently delete account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove <strong>{hardDeleteTarget?.username}</strong> ({hardDeleteTarget?.email}) from the database. This action cannot be undone. All activity and deletion records will remain preserved in the audit trail.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={saving}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleHardDelete}
+              disabled={saving}
+              className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+            >
+              {saving ? 'Deleting…' : 'Delete Permanently'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -507,15 +622,15 @@ export function AdminManagementPage({ session }: AdminManagementPageProps) {
 }
 
 function StaffForm({
-  form, setForm, isCreate, formError,
+  form, setForm, isCreate, formError, showPassword = false, onTogglePassword,
 }: {
   form: FormState;
   setForm: React.Dispatch<React.SetStateAction<FormState>>;
   isCreate: boolean;
   formError: string | null;
+  showPassword?: boolean;
+  onTogglePassword?: () => void;
 }) {
-  const [showManualPassword, setShowManualPassword] = useState(false);
-
   return (
     <div className="space-y-3 py-1">
       {formError && (
@@ -565,20 +680,21 @@ function StaffForm({
               </label>
               <div className="relative">
                 <input
-                  type={showManualPassword ? 'text' : 'password'}
+                  type={showPassword ? 'text' : 'password'}
                   value={form.password}
                   onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
                   placeholder="Strong password (min. 8 chars)"
-                  className="w-full border border-gray-200 rounded-md px-3 py-2 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-[#BE322D]/30"
+                  className="w-full border border-gray-200 rounded-md px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#BE322D]/30"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowManualPassword((v) => !v)}
-                  aria-label={showManualPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={onTogglePassword}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 z-10 p-1 text-gray-400 hover:text-gray-600 focus:outline-none cursor-pointer"
                   tabIndex={-1}
                 >
-                  {showManualPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
               <PasswordPolicyChecklist password={form.password} />
