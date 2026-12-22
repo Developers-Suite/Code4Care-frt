@@ -11,40 +11,16 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['chatbot.jpg', 'chat2.png', 'apple-touch-icon.png'],
-      manifest: {
-        name: 'Lydia Contact Center - Smart, Safe and Discreet SRHR Support',
-        short_name: 'Lydia Contact Center',
-        description: 'A safe, anonymous space for sexual and reproductive health support for youth in Ghana.',
-        start_url: '/',
-        scope: '/',
-        display: 'standalone',
-        orientation: 'portrait-primary',
-        background_color: '#FFFFFF',
-        theme_color: '#0048ff',
-        categories: ['health', 'education', 'lifestyle'],
-        icons: [
-          {
-            src: '/icon-192.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any maskable',
-          },
-          {
-            src: '/icon-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable',
-          },
-        ],
-      },
+      manifest: false,
       workbox: {
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         globIgnores: ['**/introscreen/**'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,jpg,jpeg,json}'],
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/(?:v1|admin|support-requests|users|analytics|api)(?:\/|$)/],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/api\.lydiacallcenter\.org\/(?:health|v1\/suggestions|v1\/bot\/status)/,
+            urlPattern: /^(?:https:\/\/api\.lydiacallcenter\.org\/(?:health|v1\/suggestions|v1\/bot\/status)|\/v1\/(?:suggestions|bot\/status))/,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-runtime-cache',
@@ -52,6 +28,20 @@ export default defineConfig({
               expiration: {
                 maxEntries: 100,
                 maxAgeSeconds: 60 * 60,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            urlPattern: /\/introscreen\/.+\.(?:png|jpg|jpeg|webp)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'introscreen-images',
+              expiration: {
+                maxEntries: 20,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
               },
               cacheableResponse: {
                 statuses: [0, 200],

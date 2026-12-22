@@ -186,16 +186,30 @@
 		"hotlines": [
 			{
 				"id": 1,
-				"type": "Cin zarafi / Tashin hankali",
-				"contact": "Layin DOVVSU",
-				"phone": "055-1000-900",
-				"description": "Domin tashin hankali a gida da cin zarafin jima'i."
+				"type": "Taimakon Lafiyar Jima'i da Haihuwa",
+				"contact": "Lydia Contact Centre",
+				"phone": "1221",
+				"description": "Tallafi kyauta kuma na sirri (Litinin zuwa Jumma'a, 8:30 AM zuwa 5:30 PM)."
 			},
 			{
 				"id": 2,
+				"type": "Cin zarafi / Tashin hankali",
+				"contact": "Layin DOVVSU",
+				"phone": "0800 800 800",
+				"description": "Taimako kyauta awa 24 domin tashin hankali a gida da cin zarafin jima'i."
+			},
+			{
+				"id": 3,
+				"type": "Matsalar Lafiyar Hankali",
+				"contact": "Ghana Mental Health Authority",
+				"phone": "0800 678 678",
+				"description": "Tallafin lafiyar hankali kyauta da shawarwari."
+			},
+			{
+				"id": 4,
 				"type": "Samar da kayayyaki / Tsarin Iyali",
 				"contact": "Teburin Tallafin DKT Ghana",
-				"phone": "0302-772-799",
+				"phone": "0302 772 799",
 				"description": "Tallafi kan samun kayan kariya, tura wurare, da abokan hulda."
 			}
 		]

@@ -3,11 +3,49 @@ import { StaffAccessService } from '@/services/staffAccessService';
 import { SupportRequestListItem } from '@/services/supportRequestService';
 import { logger } from '@/utils/logger';
 
-const POLL_INTERVAL_MS = 6000;
+const POLL_INTERVAL_MS = 10000;
+const CACHE_TTL_MS = 5000;
 
 interface LiveTakeoverTargets {
   convIds: Set<string>;
   sessions: Set<string>;
+}
+
+const targetsCache = new Map<string, { data: LiveTakeoverTargets; ts: number }>();
+const inFlightRequests = new Map<string, Promise<LiveTakeoverTargets>>();
+
+async function fetchLiveTakeoverTargets(accessToken: string): Promise<LiveTakeoverTargets> {
+  const cached = targetsCache.get(accessToken);
+  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  const existing = inFlightRequests.get(accessToken);
+  if (existing) {
+    return existing;
+  }
+
+  const promise = StaffAccessService.listConversations(
+    { page: 1, page_size: 100, is_escalated: true, is_human_takeover: false },
+    accessToken,
+  )
+    .then((response) => {
+      const waitingConvs = (response.conversations ?? []).filter(
+        (conversation) => conversation.is_escalated && !conversation.is_human_takeover,
+      );
+      const data: LiveTakeoverTargets = {
+        convIds: new Set(waitingConvs.map((conversation) => conversation.id).filter(Boolean)),
+        sessions: new Set(waitingConvs.map((conversation) => conversation.session_id).filter(Boolean)),
+      };
+      targetsCache.set(accessToken, { data, ts: Date.now() });
+      return data;
+    })
+    .finally(() => {
+      inFlightRequests.delete(accessToken);
+    });
+
+  inFlightRequests.set(accessToken, promise);
+  return promise;
 }
 
 /**
@@ -29,20 +67,11 @@ function useLiveTakeoverTargets(accessToken?: string): LiveTakeoverTargets {
     let isMounted = true;
 
     const load = async () => {
+      if (document.hidden) return;
       try {
-        const response = await StaffAccessService.listConversations(
-          { page: 1, page_size: 100, is_escalated: true, is_human_takeover: false },
-          accessToken,
-        );
+        const nextTargets = await fetchLiveTakeoverTargets(accessToken);
         if (!isMounted) return;
-
-        const waitingConvs = (response.conversations ?? []).filter(
-          (conversation) => conversation.is_escalated && !conversation.is_human_takeover,
-        );
-        setTargets({
-          convIds: new Set(waitingConvs.map((conversation) => conversation.id).filter(Boolean)),
-          sessions: new Set(waitingConvs.map((conversation) => conversation.session_id).filter(Boolean)),
-        });
+        setTargets(nextTargets);
       } catch (error) {
         if (!isMounted) return;
         setTargets({ convIds: new Set(), sessions: new Set() });
@@ -55,9 +84,15 @@ function useLiveTakeoverTargets(accessToken?: string): LiveTakeoverTargets {
       void load();
     }, POLL_INTERVAL_MS);
 
+    const onVisibilityChange = () => {
+      if (!document.hidden) void load();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     return () => {
       isMounted = false;
       clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [accessToken]);
 

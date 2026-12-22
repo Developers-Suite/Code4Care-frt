@@ -177,16 +177,30 @@
     "hotlines": [
       {
         "id": 1,
-        "type": "Abuse / Violence",
-        "contact": "DOVVSU Helpline",
-        "phone": "055-1000-900",
-        "description": "For domestic violence and sexual assault cases."
+        "type": "SRH Helpline & Counselling",
+        "contact": "Lydia Contact Centre",
+        "phone": "1221",
+        "description": "Free and confidential sexual and reproductive health support (Mon to Fri, 8:30 AM to 5:30 PM)."
       },
       {
         "id": 2,
+        "type": "Abuse / Violence",
+        "contact": "DOVVSU Helpline",
+        "phone": "0800 800 800",
+        "description": "Free 24/7 support for domestic violence and sexual assault cases."
+      },
+      {
+        "id": 3,
+        "type": "Mental Health Crisis",
+        "contact": "Ghana Mental Health Authority",
+        "phone": "0800 678 678",
+        "description": "Toll free mental health crisis support and counselling."
+      },
+      {
+        "id": 4,
         "type": "Product Access / Family Planning",
         "contact": "DKT Ghana Support Desk",
-        "phone": "0302-772-799",
+        "phone": "0302 772 799",
         "description": "Support for contraceptive product access, referrals, and partner outlets."
       }
     ]

@@ -8,9 +8,12 @@ import { ForcePasswordChangeScreen } from "./components/ForcePasswordChangeScree
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AuthService } from "./services/authService";
 import { StaffAccessService, StaffSession } from "./services/staffAccessService";
+import { OfflineBanner } from "./components/OfflineBanner";
+import { useOfflineStatus } from "./hooks/useOfflineStatus";
 
 function AdminDashboardAppContent() {
   const { i18n } = useTranslation();
+  const { showOfflineBanner, wasOffline } = useOfflineStatus();
   const [session, setSession] = useState<StaffSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -126,6 +129,7 @@ function AdminDashboardAppContent() {
 
   return (
     <>
+      <OfflineBanner isOffline={showOfflineBanner} wasOffline={wasOffline} />
       <Toaster position="top-center" toastOptions={{ className: 'rounded-2xl' }} />
       {!session ? (
         <AdminDashboardLogin onAdminLogin={handleAdminLogin} />

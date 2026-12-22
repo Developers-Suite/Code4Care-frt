@@ -143,8 +143,10 @@ export function SupportCounselorDashboard({
   useEffect(() => {
         void refreshRequests();
         const interval = setInterval(() => {
-          void refreshRequests();
-        }, 2500);
+          if (!document.hidden) {
+            void refreshRequests();
+          }
+        }, 5000);
 
         const onVisibilityChange = () => {
           if (document.visibilityState === 'visible') {

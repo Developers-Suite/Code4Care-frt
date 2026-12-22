@@ -64,8 +64,10 @@ interface AdminPanelProps {
 
       void checkQueue();
       const interval = setInterval(() => {
-        void checkQueue();
-      }, 6000);
+        if (!document.hidden) {
+          void checkQueue();
+        }
+      }, 10000);
 
       return () => {
         isMounted = false;

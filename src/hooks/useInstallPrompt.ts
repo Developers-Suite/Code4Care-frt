@@ -5,10 +5,19 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+const isStandalone = () =>
+  typeof window !== 'undefined' &&
+  (window.matchMedia?.('(display-mode: standalone)').matches === true ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true);
+
+const detectIos = () =>
+  typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+
 export const useInstallPrompt = () => {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstallable, setIsInstallable] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(isStandalone);
+  const [isIos] = useState(detectIos);
 
   useEffect(() => {
     // Check localStorage for previous dismissal
@@ -24,12 +33,11 @@ export const useInstallPrompt = () => {
       e.preventDefault();
       const event = e as BeforeInstallPromptEvent;
       setInstallPrompt(event);
-      setIsInstallable(true);
     };
 
     const handleAppInstalled = () => {
       setInstallPrompt(null);
-      setIsInstallable(false);
+      setIsInstalled(true);
       try { localStorage.removeItem('pwa_install_dismissed'); } catch {}
     };
 
@@ -52,10 +60,10 @@ export const useInstallPrompt = () => {
       console.log('[PWA] Prompting user to install...');
       await installPrompt.prompt();
       const { outcome } = await installPrompt.userChoice;
-      
+
       if (outcome === 'accepted') {
         setInstallPrompt(null);
-        setIsInstallable(false);
+        setIsInstalled(true);
         try { localStorage.removeItem('pwa_install_dismissed'); } catch {}
       }
     } catch (error) {
@@ -66,7 +74,6 @@ export const useInstallPrompt = () => {
   const handleDismiss = () => {
     setIsDismissed(true);
     try { localStorage.setItem('pwa_install_dismissed', 'true'); } catch {}
-    setInstallPrompt(null);
   };
 
   const resetDismissal = () => {
@@ -74,9 +81,14 @@ export const useInstallPrompt = () => {
     try { localStorage.removeItem('pwa_install_dismissed'); } catch {}
   };
 
+  const canPromptInstall = Boolean(installPrompt) && !isInstalled;
+
   return {
     installPrompt,
-    isInstallable: isInstallable && !isDismissed,
+    isInstallable: canPromptInstall && !isDismissed,
+    canPromptInstall,
+    isInstalled,
+    isIos,
     handleInstall,
     handleDismiss,
     resetDismissal,

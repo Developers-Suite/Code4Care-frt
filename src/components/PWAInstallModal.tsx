@@ -88,7 +88,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
                 <div className="space-y-4 mb-6">
                   {[
                     { Icon: Zap, text: 'Fast access - no app store needed' },
-                    { Icon: Lock, text: 'Works offline with full functionality' },
+                    { Icon: Lock, text: 'Browse guides, myths, clinics & saved chat offline' },
                     { Icon: HardDrive, text: 'Minimal storage on your device' },
                   ].map((feature, idx) => {
                     const { Icon, text } = feature;

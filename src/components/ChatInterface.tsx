@@ -446,6 +446,29 @@ export function ChatInterface({
     const outgoingMessage = (presetMessage ?? inputValue).trim();
     if (!outgoingMessage) return;
 
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      const languageCode = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0];
+      const now = Date.now();
+      setMessages(prev => [
+        ...prev,
+        { id: now.toString(), text: outgoingMessage, sender: 'user', timestamp: new Date() },
+        {
+          id: (now + 1).toString(),
+          text: t(
+            'chat.offlineNotice',
+            "You're offline right now, so AI and live counselor chat can't connect. You can still browse Story Mode, Myth Busters, Clinics, Pharmacy Hub, and your saved messages offline, or call 1221 toll free without internet."
+          ),
+          sender: 'bot',
+          timestamp: new Date(),
+          mode: consultantMode ? 'consultant' : 'chatbot',
+          citations: [],
+          languageDetected: languageCode,
+        },
+      ]);
+      setInputValue("");
+      return;
+    }
+
     // Kill switch pauses AI replies, but still lets live takeover messages or live counselor requests through.
     if (botKilled && !isHumanTakeover && !forceLiveRequest) {
       setInputValue("");

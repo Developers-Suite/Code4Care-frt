@@ -15,6 +15,10 @@ interface SettingsPageProps {
   onClearChat: () => void;
   onLogout: () => void;
   onResetPWADismissal?: () => void;
+  canPromptInstall?: boolean;
+  isInstalled?: boolean;
+  isIos?: boolean;
+  onInstallPWA?: () => Promise<void> | void;
 }
 
 const SESSION_OPTIONS = [
@@ -31,7 +35,15 @@ const LANGUAGE_OPTIONS = [
   { code: "ha", label: "Hausa" },
 ];
 
-export function SettingsPage({ onClearChat, onLogout, onResetPWADismissal }: SettingsPageProps) {
+export function SettingsPage({
+  onClearChat,
+  onLogout,
+  onResetPWADismissal,
+  canPromptInstall = false,
+  isInstalled = false,
+  isIos = false,
+  onInstallPWA,
+}: SettingsPageProps) {
   const { t, i18n } = useTranslation();
   const {
     nickname,
@@ -254,16 +266,36 @@ export function SettingsPage({ onClearChat, onLogout, onResetPWADismissal }: Set
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button
-              onClick={() => {
-                onResetPWADismissal?.();
-                toast.success(t("settings.pwaReset", "Install prompt has been re-enabled"));
-              }}
-              className="w-full rounded-xl bg-[#BE322D] text-white hover:bg-[#9F2622]"
-            >
-              <Download className="h-4 w-4" />
-              {t("settings.enableInstall", "Re-enable Install Prompt")}
-            </Button>
+            {isInstalled ? (
+              <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+                {t("settings.pwaInstalled", "Lydia Contact Center is already installed on this device.")}
+              </p>
+            ) : canPromptInstall ? (
+              <Button
+                onClick={() => {
+                  void onInstallPWA?.();
+                }}
+                className="w-full rounded-xl bg-[#BE322D] text-white hover:bg-[#9F2622]"
+              >
+                <Download className="h-4 w-4" />
+                {t("settings.installApp", "Install App")}
+              </Button>
+            ) : isIos ? (
+              <p className="rounded-xl border border-[#CFE0FF] bg-[#F5F9FF] px-4 py-3 text-sm text-[#35508A]">
+                {t("settings.pwaIosHint", "On iPhone or iPad, tap Share in Safari and select 'Add to Home Screen'.")}
+              </p>
+            ) : (
+              <Button
+                onClick={() => {
+                  onResetPWADismissal?.();
+                  toast.success(t("settings.pwaReset", "Install prompt has been re-enabled"));
+                }}
+                className="w-full rounded-xl bg-[#BE322D] text-white hover:bg-[#9F2622]"
+              >
+                <Download className="h-4 w-4" />
+                {t("settings.enableInstall", "Re-enable Install Prompt")}
+              </Button>
+            )}
           </CardContent>
         </Card>
 

@@ -171,7 +171,11 @@ function ConversationDetailPanel({
       }
     };
 
-    const interval = setInterval(pollMessages, 3000);
+    const interval = setInterval(() => {
+      if (!document.hidden) {
+        void pollMessages();
+      }
+    }, 3000);
     return () => {
       active = false;
       clearInterval(interval);
@@ -548,12 +552,14 @@ export function ConversationsPage({ session, targetConversationTarget, onClearTa
     }
   }, [page, filterTab, session.accessToken]);
 
-  // Real-time live conversation refresh (every 4s)
+  // Real-time live conversation refresh (every 6s, paused while tab is hidden)
   useEffect(() => {
     void fetchConvs(true);
     const interval = setInterval(() => {
-      void fetchConvs(false);
-    }, 4000);
+      if (!document.hidden) {
+        void fetchConvs(false);
+      }
+    }, 6000);
 
     return () => clearInterval(interval);
   }, [fetchConvs]);
@@ -571,12 +577,14 @@ export function ConversationsPage({ session, targetConversationTarget, onClearTa
     }
   }, [period, session.accessToken]);
 
-  // Real-time live analytics refresh (every 12s)
+  // Real-time live analytics refresh (every 30s, paused while tab is hidden)
   useEffect(() => {
     void fetchAnalytics(true);
     const interval = setInterval(() => {
-      void fetchAnalytics(false);
-    }, 12000);
+      if (!document.hidden) {
+        void fetchAnalytics(false);
+      }
+    }, 30000);
 
     return () => clearInterval(interval);
   }, [fetchAnalytics]);

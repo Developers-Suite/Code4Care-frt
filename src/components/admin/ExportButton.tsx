@@ -1,8 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
 
 export interface ExportData {
   headers: string[];
@@ -32,7 +30,11 @@ function downloadCSV(csv: string, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-function downloadPDF(title: string, headers: string[], rows: string[][], filename: string) {
+async function downloadPDF(title: string, headers: string[], rows: string[][], filename: string) {
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
   const doc = new jsPDF({ orientation: headers.length > 5 ? 'landscape' : 'portrait' });
   doc.setFontSize(14);
   doc.text(title, 14, 14);
@@ -56,8 +58,8 @@ export function exportCSV(data: ExportData) {
   downloadCSV(buildCSV(data.headers, data.rows), `${data.filename}-${new Date().toISOString().slice(0, 10)}.csv`);
 }
 
-export function exportPDF(data: ExportData) {
-  downloadPDF(data.title, data.headers, data.rows, `${data.filename}-${new Date().toISOString().slice(0, 10)}.pdf`);
+export async function exportPDF(data: ExportData) {
+  await downloadPDF(data.title, data.headers, data.rows, `${data.filename}-${new Date().toISOString().slice(0, 10)}.pdf`);
 }
 
 interface ExportButtonProps {
@@ -86,7 +88,7 @@ export function ExportButton({ data, onFetchAll, disabled }: ExportButtonProps) 
     try {
       const allData = await onFetchAll();
       if (format === 'csv') exportCSV(allData);
-      else exportPDF(allData);
+      else await exportPDF(allData);
     } catch (error) {
       console.error('Export failed:', error);
     } finally {
@@ -120,7 +122,7 @@ export function ExportButton({ data, onFetchAll, disabled }: ExportButtonProps) 
           </button>
           <button
             className="w-full text-left px-3 py-2 hover:bg-gray-50 text-gray-700"
-            onClick={() => { exportPDF(data); setOpen(false); }}
+            onClick={() => { void exportPDF(data); setOpen(false); }}
           >
             PDF — {data.rows.length} rows
           </button>

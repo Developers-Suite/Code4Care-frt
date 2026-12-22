@@ -11,10 +11,11 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
   isOffline,
   wasOffline = false,
 }) => {
-  if (isOffline) {
-    return (
-      <AnimatePresence>
+  return (
+    <AnimatePresence>
+      {isOffline && (
         <motion.div
+          key="offline"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
@@ -28,14 +29,10 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
             </span>
           </div>
         </motion.div>
-      </AnimatePresence>
-    );
-  }
-
-  if (wasOffline) {
-    return (
-      <AnimatePresence>
+      )}
+      {!isOffline && wasOffline && (
         <motion.div
+          key="online"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
@@ -49,9 +46,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
             </span>
           </div>
         </motion.div>
-      </AnimatePresence>
-    );
-  }
-
-  return null;
+      )}
+    </AnimatePresence>
+  );
 };

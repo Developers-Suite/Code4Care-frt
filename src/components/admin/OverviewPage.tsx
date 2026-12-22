@@ -90,12 +90,14 @@ export function OverviewPage({ session }: OverviewPageProps) {
     }
   }, [period, session.accessToken]);
 
-  // Real-time auto refresh (every 8s)
+  // Real-time auto refresh (every 20s, paused while tab is hidden)
   useEffect(() => {
     void fetchOverview(true);
     const interval = setInterval(() => {
-      void fetchOverview(false);
-    }, 8000);
+      if (!document.hidden) {
+        void fetchOverview(false);
+      }
+    }, 20000);
 
     return () => clearInterval(interval);
   }, [fetchOverview]);
