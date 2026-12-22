@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, MapPin, Phone, ShieldCheck, ChevronDown, ChevronUp, Building2 } from "lucide-react";
+import { Search, MapPin, Phone, ChevronDown, ChevronUp, Building2 } from "lucide-react";
 import { Input } from "./ui/input";
 import { Card } from "./ui/card";
 import { Badge } from "./ui/badge";

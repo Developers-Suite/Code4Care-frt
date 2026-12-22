@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { HeadphonesIcon, Headphones, Clock, CheckCircle, AlertTriangle, Users, ChevronLeft, ChevronRight } from 'lucide-react';
+import { HeadphonesIcon, Headphones, CheckCircle, AlertTriangle, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ExportButton } from './ExportButton';
 import {
@@ -21,11 +21,6 @@ function Skeleton({ className = '' }: { className?: string }) {
 function formatDate(iso: string) {
   if (!iso) return '';
   return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-}
-
-function formatDateFull(iso: string) {
-  if (!iso) return '';
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 const URGENCY_BADGE: Record<RequestUrgency, string> = {
@@ -90,7 +85,6 @@ export function SupportPage({ session }: SupportPageProps) {
 
   const totalPages = Math.ceil(total / limit);
   const resolved = requests.filter((r) => r.status === 'resolved' || r.status === 'closed').length;
-  const openCount = requests.filter((r) => r.status === 'waiting' || r.status === 'assigned' || r.status === 'active').length;
 
   const staffStats = staff.map((s) => ({
     ...s,

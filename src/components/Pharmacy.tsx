@@ -1,10 +1,7 @@
 import { useState } from "react";
 import {
-  MapPin,
-  Navigation,
   Pill,
   ShieldCheck,
-  Building2,
   Phone,
   PhoneCall,
   ChevronDown,
@@ -26,36 +23,10 @@ import { REGIONAL_CLINICS } from "../data/regionalClinics";
 
 /* -------------------- DATA -------------------- */
 
-const REGIONS = [
-  "Greater Accra Region, ghana",
-  "Ashanti Region, ghana",
-  "Eastern Region, ghana",
-  "Volta Region, ghana",
-  "Central Region, ghana",
-  "Western Region, ghana",
-  "Northern Region, ghana",
-  "Upper East Region, ghana",
-  "Upper West Region, ghana",
-  "Bono Region, ghana",
-  "Ahafo Region, ghana",
-  "Oti Region, ghana",
-  "Western North Region, ghana",
-  "Bono East Region, ghana",
-  "Savannah Region, ghana",
-];
-
 const CONTACT_DETAILS = {
   location: "Dr Amilcar Cabral Close, Airport, Accra",
   email: "info@dktawa.org",
 };
-
-/* -------------------- TYPES -------------------- */
-
-type SearchType =
-  | "pharmacy near me"
-  | "clinic near me"
-  | "24 hour pharmacy near me"
-  | "family planning clinic near me";
 
 const normalizePhoneNumbers = (phone: string) =>
   phone
@@ -71,13 +42,12 @@ const normalizePhoneNumbers = (phone: string) =>
 export function Pharmacy() {
   const { t } = useTranslation();
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error] = useState<string | null>(null);
 
   const [mapOpen, setMapOpen] = useState(false);
-  const [mapUrl, setMapUrl] = useState("");
-  const [externalUrl, setExternalUrl] = useState("");
-  const [activeQuery, setActiveQuery] = useState("");
+  const [mapUrl] = useState("");
+  const [externalUrl] = useState("");
+  const [activeQuery] = useState("");
 
   const [activeTab, setActiveTab] = useState<
     "dkt" | "contacts"
@@ -103,73 +73,6 @@ export function Pharmacy() {
 
     return { ...regionGroup, clinics };
   }).filter((regionGroup) => regionGroup.clinics.length > 0);
-
-  /* -------------------- MAP -------------------- */
-
-  const openRegionSearch = (region: string) => {
-    setError(null);
-    setActiveQuery(`pharmacies in ${region}`);
-    const embed = `https://www.google.com/maps?q=${encodeURIComponent(
-      `pharmacies in ${region}`
-    )}&output=embed`;
-    const external = `https://www.google.com/maps/search/${encodeURIComponent(
-      `pharmacies in ${region}`
-    )}`;
-    setMapUrl(embed);
-    setExternalUrl(external);
-    setMapOpen(true);
-  };
-
-  const openMapSearch = async (query: SearchType | string) => {
-    setError(null);
-    setLoading(true);
-    setActiveQuery(query);
-
-    const build = (lat?: number, lng?: number) => {
-      const embed =
-        lat && lng
-          ? `https://www.google.com/maps?q=${encodeURIComponent(
-            query
-          )}&ll=${lat},${lng}&z=14&output=embed`
-          : `https://www.google.com/maps?q=${encodeURIComponent(
-            query
-          )}&output=embed`;
-
-      const external =
-        lat && lng
-          ? `https://www.google.com/maps/search/${encodeURIComponent(
-            query
-          )}/@${lat},${lng},14z`
-          : `https://www.google.com/maps/search/${encodeURIComponent(
-            query
-          )}`;
-
-      setMapUrl(embed);
-      setExternalUrl(external);
-      setMapOpen(true);
-    };
-
-    if (!navigator.geolocation) {
-      setLoading(false);
-      build();
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLoading(false);
-        build(pos.coords.latitude, pos.coords.longitude);
-      },
-      () => {
-        setLoading(false);
-        build();
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-      }
-    );
-  };
 
   /* -------------------- UI -------------------- */
 

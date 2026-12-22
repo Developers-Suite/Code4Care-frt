@@ -1,15 +1,9 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'motion/react';
-import {
-  LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
-  CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend,
-} from 'recharts';
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
-  Users, MessageSquare, Clock, Heart, AlertTriangle,
-  TrendingUp, TrendingDown, FileText, Zap, ShieldAlert,
+  Users, MessageSquare, Clock, Heart,
+  TrendingUp, TrendingDown, ShieldAlert,
 } from 'lucide-react';
 import { ExportButton } from './ExportButton';
 import { RealAnalyticsService } from '@/services/realAnalyticsService';
@@ -18,9 +12,6 @@ import { getNumber } from '@/utils/analyticsUtils';
 import { logger } from '@/utils/logger';
 
 type Period = 'today' | 'week' | 'month' | 'year' | 'all';
-
-const PLATFORM_COLORS = ['#006d77', '#BE322D', '#F59E0B'];
-const LANG_COLORS = ['#1d4ed8', '#0ea5e9', '#22c55e', '#f59e0b', '#ef4444'];
 
 function Skeleton({ className = '' }: { className?: string }) {
   return <div className={`bg-gray-100 animate-pulse rounded ${className}`} />;
@@ -108,8 +99,6 @@ export function OverviewPage({ session }: OverviewPageProps) {
 
     return () => clearInterval(interval);
   }, [fetchOverview]);
-
-  const trends = useMemo(() => (analytics?.trends ?? []).slice(0, 14), [analytics]);
 
   const platformData = useMemo(() => {
     const d = analytics?.demographics?.platforms ?? analytics?.demographics?.platform_breakdown ?? {};

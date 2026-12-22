@@ -14,7 +14,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
   onInstall,
   onDismiss,
 }) => {
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [, setIsAnimating] = useState(false);
 
   useEffect(() => {
     if (isVisible) {

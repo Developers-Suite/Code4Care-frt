@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { FileText, Clock3, Download } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { Badge } from './ui/badge';
-import { motion } from 'motion/react';
 import { AuditLogService } from '@/services/auditLogService';
 import { buildAdminExportFilename, downloadJsonFile } from '@/utils/adminExport';
 import { logger } from '@/utils/logger';
@@ -18,13 +17,6 @@ interface AuditLog {
   action: string;
   actor: string;
   status: 'success' | 'warning' | 'failure';
-}
-
-interface PerformanceData {
-  time: string;
-  response: number;
-  errors: number;
-  uptime: number;
 }
 
 export function AdminSystemHealth({ selectedLanguage, accessToken }: AdminSystemHealthProps) {

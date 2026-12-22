@@ -1,11 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'motion/react';
 import {
-  BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend,
+  BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts';
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, Zap, ArrowRight } from 'lucide-react';
+import { AlertTriangle, Zap } from 'lucide-react';
 import { ExportButton } from './ExportButton';
 import { RealAnalyticsService, SafetyAnalyticsResponse } from '@/services/realAnalyticsService';
 import { getNumber } from '@/utils/analyticsUtils';
@@ -14,39 +13,8 @@ import { logger } from '@/utils/logger';
 
 type Period = 'today' | 'week' | 'month' | 'year' | 'all';
 
-const CRISIS_COLORS: Record<string, string> = {
-  self_harm: '#ef4444',
-  suicidal_ideation: '#dc2626',
-  abuse: '#f97316',
-  severe_distress: '#f59e0b',
-};
-const CRISIS_LABELS: Record<string, string> = {
-  self_harm: 'Self-Harm',
-  suicidal_ideation: 'Suicidal Ideation',
-  abuse: 'Abuse',
-  severe_distress: 'Severe Distress',
-};
-
 function Skeleton({ className = '' }: { className?: string }) {
   return <div className={`bg-gray-100 animate-pulse rounded ${className}`} />;
-}
-
-function FunnelStep({ label, value, sub, icon: Icon, color, arrow = true }: {
-  label: string; value: number; sub?: string; icon: React.ElementType; color: string; arrow?: boolean;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <div className={`flex-1 rounded-xl p-4 ${color} flex items-center gap-3`}>
-        <Icon className="w-5 h-5 text-white flex-shrink-0" />
-        <div>
-          <p className="text-white text-xs font-medium">{label}</p>
-          <p className="text-white text-xl font-bold">{value.toLocaleString()}</p>
-          {sub && <p className="text-white/70 text-xs">{sub}</p>}
-        </div>
-      </div>
-      {arrow && <ArrowRight className="w-4 h-4 text-gray-400 flex-shrink-0" />}
-    </div>
-  );
 }
 
 interface SafetyCrisisPageProps {
@@ -82,27 +50,12 @@ export function SafetyCrisisPage({ session }: SafetyCrisisPageProps) {
   const inc = safety?.incidents ?? {};
   const crisisTotal = getNumber(inc, 'total', 'crisis_total') || getNumber(analytics?.safety ?? {}, 'crisis_interventions');
   const panicTotal = getNumber(inc, 'panic_exits_total') || getNumber(analytics?.safety ?? {}, 'panic_exits_total');
-  const interventions = getNumber(inc, 'crisis_total', 'crisis_interventions') || getNumber(analytics?.safety ?? {}, 'crisis_interventions');
-  const escalatedHuman = getNumber(inc, 'risks_escalated_to_human') || getNumber(analytics?.safety ?? {}, 'risks_escalated_to_human');
-  const followedUp = getNumber(inc, 'concerned_users_followed_up') || getNumber(analytics?.safety ?? {}, 'concerned_users_followed_up');
   const selfHarm = getNumber(inc, 'self_harm_mentions') || getNumber(safety?.severity_distribution ?? {}, 'self_harm') || getNumber(analytics?.safety ?? {}, 'self_harm_mentions');
   const suicidal = getNumber(inc, 'suicidal_ideation_mentions') || getNumber(safety?.severity_distribution ?? {}, 'suicidal_ideation') || getNumber(analytics?.safety ?? {}, 'suicidal_ideation_mentions');
   const abuse = getNumber(inc, 'abuse_mentions') || getNumber(safety?.severity_distribution ?? {}, 'abuse') || getNumber(analytics?.safety ?? {}, 'abuse_mentions');
   const severeDistress = getNumber(inc, 'severe_distress_mentions') || getNumber(safety?.severity_distribution ?? {}, 'severe_distress') || getNumber(analytics?.safety ?? {}, 'severe_distress_mentions', 'severeDistressMentions');
   const breakdownSum = selfHarm + suicidal + abuse + severeDistress;
   const uncategorizedCrisis = Math.max(0, crisisTotal - breakdownSum);
-
-  const crisisTypeData = useMemo(() => {
-    const data = [
-      { name: 'Self-Harm', value: selfHarm, key: 'self_harm' },
-      { name: 'Suicidal Ideation', value: suicidal, key: 'suicidal_ideation' },
-      { name: 'Abuse', value: abuse, key: 'abuse' },
-      { name: 'Severe Distress', value: severeDistress, key: 'severe_distress' },
-      ...(uncategorizedCrisis > 0 ? [{ name: 'Other Crisis', value: uncategorizedCrisis, key: 'other' }] : []),
-    ].filter((x) => x.value > 0);
-    return data;
-  }, [selfHarm, suicidal, abuse, severeDistress, uncategorizedCrisis]);
-
   const eventChartData = useMemo(() => {
     const bars = [
       { name: 'Self-Harm', value: selfHarm, fill: '#ef4444' },

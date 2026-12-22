@@ -77,7 +77,7 @@ export function ChatInterface({
   const [chatLanguage, setChatLanguage] = useState(i18n.resolvedLanguage?.split('-')[0] || i18n.language || 'en');
   const [completedBotMessages, setCompletedBotMessages] = useState<Set<string>>(new Set());
   const [, setSuggestions] = useState<string[]>([]);
-  const [isLiveCounselorRequested, setIsLiveCounselorRequested] = useState(false);
+  const [, setIsLiveCounselorRequested] = useState(false);
   const [isHumanTakeover, setIsHumanTakeover] = useState(false);
   const [takeoverModalOpen, setTakeoverModalOpen] = useState(false);
   const [takeoverStatus, setTakeoverStatus] = useState<"idle" | "queued" | "live">(

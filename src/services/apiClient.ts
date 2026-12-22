@@ -70,16 +70,6 @@ export class APIClient {
     }
   }
 
-  /**
-   * Handle unauthorized errors
-   */
-  private handleUnauthorized(): void {
-    AuthService.clearTokens();
-    if (this.config.onUnauthorized) {
-      this.config.onUnauthorized();
-    }
-  }
-
   // ========== Authentication APIs ==========
 
   Auth = {

@@ -11,7 +11,6 @@ import {
   Briefcase,
   ShieldCheck,
   Download,
-  Send,
   MessageCircle,
   Globe,
   ChevronLeft,

@@ -6,7 +6,6 @@ import { Shield, ChevronLeft, ChevronRight, X, Eye } from 'lucide-react';
 import { ExportButton } from './ExportButton';
 import type { ExportData } from './ExportButton';
 import {
-  StaffAccessService,
   StaffSession,
 } from '@/services/staffAccessService';
 import { logger } from '@/utils/logger';

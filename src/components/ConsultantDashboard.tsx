@@ -43,7 +43,6 @@ export function SupportCounselorDashboard({
   const [supportRequests, setSupportRequests] = useState<SupportRequestListItem[]>([]);
   const [queueLoaded, setQueueLoaded] = useState(false);
   const claimingIdsRef = useRef<Set<string>>(new Set());
-  const [_isLoading, setIsLoading] = useState(false);
 
   // Raw queue feeds alerts; what is displayed only keeps rows with a live escalated conversation.
   const rawWaitingRequests = useMemo(

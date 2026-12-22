@@ -23,7 +23,6 @@ import { DesktopHeroIntro } from "./components/DesktopHeroIntro";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { UserEngagementService } from "@/services/userEngagementService";
 import { RealAnalyticsService } from "@/services/realAnalyticsService";
-import { InstallPrompt } from "@/components/InstallPrompt";
 import { PWAInstallModal } from "@/components/PWAInstallModal";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { useInstallPrompt } from "@/hooks/useInstallPrompt";
@@ -46,7 +45,7 @@ function AppContent() {
     setAgeRange,
     setGenderIdentity,
     setRegion,
-    sessionId, setSessionId,
+    sessionId,
     resetAll,
     consultantMode,
   } = useApp();

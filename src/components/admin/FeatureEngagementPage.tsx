@@ -4,7 +4,7 @@ import {
   BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend,
 } from 'recharts';
 import { Card } from '@/components/ui/card';
-import { BookOpen, Brain, MapPin, Star, TrendingUp, CheckCircle } from 'lucide-react';
+import { BookOpen, Brain, MapPin, Star, CheckCircle } from 'lucide-react';
 import { RealAnalyticsService } from '@/services/realAnalyticsService';
 import { getNumber } from '@/utils/analyticsUtils';
 import { StaffSession } from '@/services/staffAccessService';
@@ -210,7 +210,7 @@ export function FeatureEngagementPage({ session }: FeatureEngagementPageProps) {
                   </tr>
                 </thead>
                 <tbody>
-                  {topicData.map((topic, i) => {
+                  {topicData.map((topic) => {
                     const maxVal = topicData[0]?.value || 1;
                     const pct = (topic.value / maxVal) * 100;
                     return (

@@ -16,8 +16,6 @@ import {
   StoryModuleMetrics,
   ContentGap,
   AgeRange,
-  GenderIdentity,
-  Language,
   TopicCategory,
 } from '@/types/analytics';
 

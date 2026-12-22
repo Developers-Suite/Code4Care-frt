@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { BookOpen, FileText, CheckCircle, Clock, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, CheckCircle, Clock, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ExportButton } from './ExportButton';
 import { logger } from '@/utils/logger';

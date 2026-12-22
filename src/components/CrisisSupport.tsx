@@ -7,15 +7,6 @@ interface CrisisSupportProps {
   selectedLanguage: string;
 }
 
-interface Hotline {
-  id: number;
-  type: string;
-  contact: string;
-  phone: string;
-  icon: "alert" | "heart" | "info";
-  description: string;
-}
-
 export function CrisisSupport({ selectedLanguage }: CrisisSupportProps) {
   const content = {
     en: {
@@ -57,7 +48,7 @@ export function CrisisSupport({ selectedLanguage }: CrisisSupportProps) {
           contact: "Lydia Contact Center",
           phone: "1221",
           icon: "info",
-          description: "Free & confidential helpline and SRH counseling (Mon-Fri 8am-5pm)"
+          description: "Free & confidential helpline and SRH counseling (Mon-Fri 8:30am-5:30pm)"
         }
       ]
     },
@@ -100,7 +91,7 @@ export function CrisisSupport({ selectedLanguage }: CrisisSupportProps) {
           contact: "Lydia Contact Center",
           phone: "1221",
           icon: "info",
-          description: "Awo si ano, abusua nhyehyɛe, afotusoɔ a wontua hwee (Mon-Fri 8am-5pm)"
+          description: "Awo si ano, abusua nhyehyɛe, afotusoɔ a wontua hwee (Mon-Fri 8:30am-5:30pm)"
         }
       ]
     },
@@ -143,7 +134,7 @@ export function CrisisSupport({ selectedLanguage }: CrisisSupportProps) {
           contact: "Lydia Contact Center",
           phone: "1221",
           icon: "info",
-          description: "Fuvɔvɔ, ƒome ɖoɖo, kple kpekpeɖeŋu si womexea fe ɖe eŋu o (Mon-Fri 8am-5pm)"
+          description: "Fuvɔvɔ, ƒome ɖoɖo, kple kpekpeɖeŋu si womexea fe ɖe eŋu o (Mon-Fri 8:30am-5:30pm)"
         }
       ]
     }

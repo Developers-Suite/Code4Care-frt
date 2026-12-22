@@ -1,18 +1,9 @@
 import { useState, useEffect } from 'react';
-import { AlertCircle, TrendingUp, Heart, Shield, PhoneCall, BarChart3, AlertTriangle, Siren, BadgeCheck } from 'lucide-react';
+import { AlertCircle, TrendingUp, Heart, Shield, BarChart3, Siren, BadgeCheck } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
-import { Badge } from './ui/badge';
 import { motion } from 'motion/react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from './ui/table';
-import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
+import { XAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { RealAnalyticsService } from '@/services/realAnalyticsService';
 import { getNumber } from '@/utils/analyticsUtils';
 import { buildAdminExportFilename, downloadJsonFile } from '@/utils/adminExport';
@@ -25,8 +16,6 @@ interface AdminSafetyManagementProps {
 
 export function AdminSafetyManagement({ selectedLanguage, accessToken }: AdminSafetyManagementProps) {
   void selectedLanguage;
-  const [filterStatus, setFilterStatus] = useState<'all' | 'open' | 'in-review' | 'escalated' | 'resolved'>('all');
-  const [filterSeverity, setFilterSeverity] = useState<'all' | 'low' | 'medium' | 'high' | 'critical'>('all');
   const [safetyAnalytics, setSafetyAnalytics] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -83,58 +72,6 @@ export function AdminSafetyManagement({ selectedLanguage, accessToken }: AdminSa
     medium: getNumber(incidents, 'abuse_mentions'),
     high: getNumber(incidents, 'self_harm_mentions'),
     critical: getNumber(incidents, 'suicidal_ideation_mentions'),
-  };
-
-  const getSeverityColor = (severity: string) => {
-    switch (severity) {
-      case 'low': return 'bg-blue-50 text-blue-600 border-blue-200';
-      case 'medium': return 'bg-yellow-50 text-yellow-600 border-yellow-200';
-      case 'high': return 'bg-orange-50 text-orange-600 border-orange-200';
-      case 'critical': return 'bg-red-50 text-red-600 border-red-200';
-      default: return '';
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'open': return 'bg-red-50 text-red-600 border-red-200';
-      case 'in-review': return 'bg-yellow-50 text-yellow-600 border-yellow-200';
-      case 'escalated': return 'bg-purple-50 text-purple-600 border-purple-200';
-      case 'resolved': return 'bg-green-50 text-green-600 border-green-200';
-      default: return '';
-    }
-  };
-
-  const getTypeLabel = (type: string) => {
-    switch (type) {
-      case 'self_harm':
-      case 'self-harm': return 'Self-Harm';
-      case 'suicidal_ideation':
-      case 'suicidal': return 'Suicidal Ideation';
-      case 'severe_distress': return 'Severe Distress';
-      case 'abuse': return 'Abuse';
-      case 'panic': return 'Panic';
-      default: return type;
-    }
-  };
-
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case 'self_harm':
-      case 'self-harm':
-        return <Heart className="w-4 h-4 text-red-600" />;
-      case 'suicidal_ideation':
-      case 'suicidal':
-        return <AlertTriangle className="w-4 h-4 text-red-600" />;
-      case 'severe_distress':
-        return <AlertCircle className="w-4 h-4 text-red-600" />;
-      case 'abuse':
-        return <Siren className="w-4 h-4 text-orange-600" />;
-      case 'panic':
-        return <AlertCircle className="w-4 h-4 text-yellow-600" />;
-      default:
-        return <Shield className="w-4 h-4 text-gray-600" />;
-    }
   };
 
   const handleExport = () => {

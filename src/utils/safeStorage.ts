@@ -1,7 +1,5 @@
 // Safe localStorage operations with error handling and logging
 
-const isSensitiveKey = (key: string) => /token|auth|secret|password|jwt/i.test(key);
-
 export const safeStorage = {
   getItem: (key: string, defaultValue: string | null = null): string | null => {
     try {

@@ -9,7 +9,7 @@ import { Calendar, Clock, Mail, Download, FileText, Settings } from 'lucide-reac
 import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { ReportOrchestrationService, ReportTemplate, ExportFormat, ReportPeriod } from '@/services/reportOrchestrationService';
+import { ReportOrchestrationService, ReportTemplate, ExportFormat } from '@/services/reportOrchestrationService';
 
 export interface ScheduledReport {
   id: string;
@@ -52,7 +52,7 @@ export function AdminReportScheduler({ accessToken }: AdminReportSchedulerProps)
     },
   ]);
 
-  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [, setShowCreateModal] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<ReportTemplate | null>(null);
 
   const templates = ReportOrchestrationService.getReportTemplates();

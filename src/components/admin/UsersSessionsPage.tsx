@@ -5,8 +5,7 @@ import {
   CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend,
 } from 'recharts';
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Users, UserPlus, UserCheck, Activity, Monitor, Smartphone, Tablet } from 'lucide-react';
+import { Users, UserPlus, Monitor, Smartphone, Tablet } from 'lucide-react';
 import { ExportButton } from './ExportButton';
 import { RealAnalyticsService } from '@/services/realAnalyticsService';
 import { getNumber } from '@/utils/analyticsUtils';
@@ -18,7 +17,6 @@ type Period = 'today' | 'week' | 'month' | 'year' | 'all';
 const AGE_COLORS = ['#0f766e', '#14b8a6', '#2dd4bf', '#5eead4'];
 const GENDER_COLORS = ['#7c3aed', '#f97316', '#e11d48', '#2563eb'];
 const REGION_COLORS = ['#006d77', '#BE322D', '#F59E0B', '#22c55e', '#8b5cf6', '#ec4899', '#0ea5e9', '#84cc16'];
-const DEVICE_COLORS = ['#3b82f6', '#10b981', '#f59e0b'];
 
 function Skeleton({ className = '' }: { className?: string }) {
   return <div className={`bg-gray-100 animate-pulse rounded ${className}`} />;
@@ -60,10 +58,6 @@ export function UsersSessionsPage({ session }: UsersSessionsPageProps) {
 
   const totalUsers = getNumber(analytics?.summary ?? {}, 'total_active_users');
   const newUsers = userAnalytics?.new_users ?? getNumber(analytics?.summary ?? {}, 'new_users_in_period');
-  const returning = userAnalytics?.returning_users ?? getNumber(analytics?.summary ?? {}, 'returning_users');
-  const retentionRate = userAnalytics?.retention_rate ?? 0;
-  const avgSessionMin = getNumber(analytics?.summary ?? {}, 'average_session_duration_minutes');
-  const analyticsConsent = getNumber(analytics?.summary ?? {}, 'analytics_consent_rate');
 
   const ageData = useMemo(() => {
     const d = analytics?.demographics?.ageRange ?? analytics?.demographics?.age_range ?? {};
@@ -270,7 +264,7 @@ export function UsersSessionsPage({ session }: UsersSessionsPageProps) {
           <Card className="p-5 border-[#E8ECFF] bg-white">
             <h3 className="font-semibold text-gray-900 mb-4 text-sm">Device & Session Breakdown</h3>
             <div className="flex flex-wrap gap-4">
-              {deviceData.map((item, i) => {
+              {deviceData.map((item) => {
                 const Icon = item.name.toLowerCase().includes('mobile') ? Smartphone : item.name.toLowerCase().includes('tablet') ? Tablet : Monitor;
                 const total = deviceData.reduce((s, x) => s + x.value, 0);
                 const pct = total > 0 ? (item.value / total * 100).toFixed(0) : '0';

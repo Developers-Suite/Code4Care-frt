@@ -7,10 +7,9 @@
 import { RealAnalyticsService } from './realAnalyticsService';
 import { UserManagementService } from './userManagementService';
 import { SupportRequestService } from './supportRequestService';
-import { SafetyService } from './safetyService';
 import { HealthService } from './healthService';
 import { generateReportFromAnalytics } from '@/utils/pdfReportGenerator';
-import { generateAnalyticsExcelReport, exportTableToExcel } from '@/utils/excelExporter';
+import { generateAnalyticsExcelReport } from '@/utils/excelExporter';
 import { logger } from '@/utils/logger';
 
 export type ReportType = 'overview' | 'activity' | 'demographics' | 'safety' | 'performance' | 'full' | 'users' | 'support' | 'custom';

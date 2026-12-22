@@ -6,8 +6,6 @@ interface DesktopHeroIntroProps {
   onComplete: () => void;
 }
 
-const heroImage = '/introscreen/6046367028903349859.jpg';
-
 export function DesktopHeroIntro({ onComplete }: DesktopHeroIntroProps) {
   return (
     // Grid container forces two equal columns on medium screens and up

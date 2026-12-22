@@ -124,7 +124,6 @@ export function generatePDFReport(reportData: PDFReportData, filename: string): 
       );
 
       // Add table using autoTable if available, or simple text-based table
-      const tableStartY = yPosition;
       const cellWidth = contentWidth / headers.length;
 
       // Table headers
