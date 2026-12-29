@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Shield, ChevronLeft, ChevronRight, X, Eye } from 'lucide-react';
+import { Shield, ChevronLeft, ChevronRight, X, Eye, Search } from 'lucide-react';
 import { ExportButton } from './ExportButton';
 import type { ExportData } from './ExportButton';
 import {
@@ -44,13 +44,14 @@ import { AuthService } from '@/services/authService';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim();
 
-async function fetchAuditLogs(page: number, token?: string): Promise<AuditLogResponse> {
+async function fetchAuditLogs(page: number, token?: string, search?: string): Promise<AuditLogResponse> {
   if (!API_BASE_URL) {
     throw new Error('VITE_API_BASE_URL is not configured');
   }
   const url = new URL('/admin/audit-logs', API_BASE_URL);
   url.searchParams.set('page', String(page));
   url.searchParams.set('limit', '20');
+  if (search) url.searchParams.set('search', search);
   const res = await AuthService.fetchWithAuth(
     url.toString(),
     { headers: { Accept: 'application/json' } },
@@ -171,14 +172,24 @@ export function AdminAuditPage({ session }: AdminAuditPageProps) {
   const [auditLoading, setAuditLoading] = useState(true);
   const [auditError, setAuditError] = useState<string | null>(null);
   const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
+  const [searchInput, setSearchInput] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const pageSize = 20;
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setSearchQuery(searchInput.trim());
+      setAuditPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchInput]);
 
   useEffect(() => {
     let mounted = true;
     setAuditLoading(true);
     setAuditError(null);
-    fetchAuditLogs(auditPage, session.accessToken)
+    fetchAuditLogs(auditPage, session.accessToken, searchQuery)
       .then((r) => {
         if (!mounted) return;
         setAuditLogs(r?.logs ?? []);
@@ -194,14 +205,14 @@ export function AdminAuditPage({ session }: AdminAuditPageProps) {
         setAuditLoading(false);
       });
     return () => { mounted = false; };
-  }, [auditPage, session.accessToken]);
+  }, [auditPage, searchQuery, session.accessToken]);
 
   const totalAuditPages = Math.ceil(auditTotal / pageSize);
 
   async function fetchAllForExport(): Promise<ExportData> {
     const all: AuditLogEntry[] = [];
     for (let p = 1; p <= totalAuditPages; p++) {
-      const d = await fetchAuditLogs(p, session.accessToken);
+      const d = await fetchAuditLogs(p, session.accessToken, searchQuery);
       if (d?.logs) all.push(...d.logs);
     }
     return logsToExportData(all);
@@ -217,16 +228,38 @@ export function AdminAuditPage({ session }: AdminAuditPageProps) {
         </motion.div>
 
         <Card className="border-[#E8ECFF] bg-white overflow-hidden">
-          <div className="p-5 border-b border-[#E8ECFF] flex items-center justify-between">
+          <div className="p-5 border-b border-[#E8ECFF] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#BE322D]" />
               <h3 className="font-semibold text-gray-900 text-sm">System Audit Log</h3>
               {auditTotal > 0 && <span className="text-xs text-gray-400">{auditTotal.toLocaleString()} entries</span>}
             </div>
-            <ExportButton
-              data={logsToExportData(auditLogs)}
-              onFetchAll={fetchAllForExport}
-            />
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search audit log..."
+                  aria-label="Search audit log"
+                  className="h-8 w-56 rounded-lg border border-[#E8ECFF] bg-white pl-8 pr-7 text-xs text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#BE322D]/20 focus:border-[#BE322D]/40"
+                />
+                {searchInput && (
+                  <button
+                    onClick={() => setSearchInput('')}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-gray-100"
+                  >
+                    <X className="w-3 h-3 text-gray-400" />
+                  </button>
+                )}
+              </div>
+              <ExportButton
+                data={logsToExportData(auditLogs)}
+                onFetchAll={fetchAllForExport}
+              />
+            </div>
           </div>
 
           <div className="overflow-x-auto">
@@ -254,7 +287,7 @@ export function AdminAuditPage({ session }: AdminAuditPageProps) {
                 ) : auditError ? (
                   <tr><td colSpan={7} className="px-4 py-8 text-center text-sm text-rose-600">{auditError}</td></tr>
                 ) : auditLogs.length === 0 ? (
-                  <tr><td colSpan={7} className="px-4 py-8 text-center text-sm text-gray-400">No audit logs found</td></tr>
+                  <tr><td colSpan={7} className="px-4 py-8 text-center text-sm text-gray-400">{searchQuery ? 'No audit logs match your search' : 'No audit logs found'}</td></tr>
                 ) : auditLogs.map((log) => (
                   <tr key={log.id} className="border-b border-[#E8ECFF] hover:bg-gray-50/50">
                     <td className="px-4 py-3 text-xs text-gray-600 whitespace-nowrap">{formatDateTime(log.timestamp)}</td>
